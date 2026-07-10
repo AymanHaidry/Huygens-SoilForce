@@ -1,44 +1,59 @@
-# [Project name]
+# Huygens SoilForce
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A citizen-science platform where schools and individuals deploy environmental sensor stations (soil moisture, temperature, humidity, pressure, rainfall, light) that continuously contribute to a shared, long-term research dataset.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/soilforce run dev` — run the SoilForce web app
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env (SoilForce app): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Frontend: React + Vite (`artifacts/soilforce`)
+- Database & Auth: Supabase (Postgres + Supabase Auth), accessed directly from the frontend via `@supabase/supabase-js` — not through the workspace's Express API/Drizzle stack
+- Maps: Leaflet / OpenStreetMap; Charts: Recharts
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/soilforce/src/lib/supabaseClient.ts` — Supabase client, reads `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`
+- `artifacts/soilforce/supabase/schema.sql` — source-of-truth SQL schema (tables, RLS policies, triggers) — run manually in the Supabase SQL Editor
+- `artifacts/soilforce/vercel.json` — Vercel deployment config for this pnpm-workspace subproject
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- This artifact intentionally bypasses the monorepo's default Express + Drizzle + Replit-Postgres stack: the user required a GitHub → Vercel deployable app backed by Supabase for both database and auth.
+- Because of that, there is no OpenAPI spec / codegen for this artifact — the frontend talks to Supabase directly with `@supabase/supabase-js`.
+- Schema changes must be applied by hand in the Supabase SQL Editor by re-running (or diffing) `artifacts/soilforce/supabase/schema.sql` — there is no Drizzle migration path for this database.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Public landing page introducing Huygens SoilForce and the Huygens Labs mission
+- Email/password auth (Supabase Auth)
+- Dashboard of a user's own stations and recent readings, plus network-wide totals
+- Station registration and per-station reading history/charts
+- Public network overview of all stations across the platform
+
+## Deploying to Vercel via GitHub
+
+1. Push this repository to GitHub.
+2. In Vercel, "Import Project" from that GitHub repo.
+3. Set the project's **Root Directory** to `artifacts/soilforce`.
+4. Vercel will detect the pnpm workspace automatically; `vercel.json` in that folder sets the install/build commands and output directory.
+5. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as Vercel Environment Variables (Project Settings > Environment Variables).
+6. Run `artifacts/soilforce/supabase/schema.sql` once in your Supabase project's SQL Editor before first use.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Deploy target is Vercel (via GitHub import), not Replit's own deployment.
+- Database and auth must be Supabase, not Replit's built-in Postgres.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- `artifacts/soilforce/vite.config.ts` requires `PORT` and `BASE_PATH` env vars even at build time; `vercel.json` sets both for the Vercel build.
+- Supabase RLS policies gate all table access — every table requires the user to be authenticated (`auth.role() = 'authenticated'`) to read, and owner-only for writes on `stations`/`readings`.
 
 ## Pointers
 
