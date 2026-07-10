@@ -15,6 +15,16 @@ import Stations from "@/pages/stations";
 import StationDetail from "@/pages/station-detail";
 import Network from "@/pages/network";
 import Settings from "@/pages/settings";
+import InstitutionMembers from "@/pages/institution-members";
+
+import DataExplorer from "@/pages/data-explorer";
+import Docs from "@/pages/docs";
+import DocsHardware from "@/pages/docs-hardware";
+import Store from "@/pages/store";
+import Investors from "@/pages/investors";
+import Support from "@/pages/support";
+import Contact from "@/pages/contact";
+import Legal from "@/pages/legal";
 
 const queryClient = new QueryClient();
 
@@ -25,6 +35,18 @@ function Router() {
         <Route path="/" component={Landing} />
         <Route path="/login" component={Login} />
         <Route path="/signup" component={Signup} />
+        
+        <Route path="/data" component={DataExplorer} />
+        <Route path="/docs" component={Docs} />
+        <Route path="/docs/hardware" component={DocsHardware} />
+        <Route path="/store" component={Store} />
+        <Route path="/investors" component={Investors} />
+        <Route path="/support" component={Support} />
+        <Route path="/contact" component={Contact} />
+        
+        <Route path="/legal/terms" component={Legal} />
+        <Route path="/legal/privacy" component={Legal} />
+        <Route path="/legal/data-license" component={Legal} />
         
         <Route path="/dashboard">
           <ProtectedRoute>
@@ -47,6 +69,12 @@ function Router() {
         <Route path="/network">
           <ProtectedRoute>
             <Network />
+          </ProtectedRoute>
+        </Route>
+        
+        <Route path="/institution/members">
+          <ProtectedRoute>
+            <InstitutionMembers />
           </ProtectedRoute>
         </Route>
         

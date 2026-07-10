@@ -1,34 +1,49 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-supabase";
 import { Button } from "@/components/ui/button";
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const { session, loading } = useAuth();
+  const { session, user, loading } = useAuth();
+  const { data: profile } = useProfile(user?.id);
   const [location] = useLocation();
 
   const isPublicPage = location === "/" || location === "/login" || location === "/signup";
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-background text-foreground font-sans">
-      <header className="border-b border-border/40 backdrop-blur-sm sticky top-0 z-50">
+      <header className="border-b border-border/40 backdrop-blur-sm sticky top-0 z-50 bg-background/80">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <Link href="/" className="text-lg font-serif font-medium tracking-tight text-primary flex items-center gap-2">
               Huygens <span className="opacity-60">SoilForce</span>
             </Link>
-            {!isPublicPage && session && (
-              <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-muted-foreground">
-                <Link href="/dashboard" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location === "/dashboard" ? "text-primary bg-primary/5" : ""}`}>
-                  Dashboard
-                </Link>
-                <Link href="/stations" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location.startsWith("/stations") ? "text-primary bg-primary/5" : ""}`}>
-                  Stations
-                </Link>
-                <Link href="/network" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location === "/network" ? "text-primary bg-primary/5" : ""}`}>
-                  Network
-                </Link>
-              </nav>
-            )}
+            <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-muted-foreground">
+              {(!isPublicPage && session) && (
+                <>
+                  <Link href="/dashboard" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location === "/dashboard" ? "text-primary bg-primary/5" : ""}`}>
+                    Dashboard
+                  </Link>
+                  <Link href="/stations" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location.startsWith("/stations") ? "text-primary bg-primary/5" : ""}`}>
+                    Stations
+                  </Link>
+                  {profile?.account_type === 'institution_admin' && (
+                    <Link href="/institution/members" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location.startsWith("/institution") ? "text-primary bg-primary/5" : ""}`}>
+                      Institution
+                    </Link>
+                  )}
+                </>
+              )}
+              <Link href="/network" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location === "/network" ? "text-primary bg-primary/5" : ""}`}>
+                Network
+              </Link>
+              <Link href="/data" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location === "/data" ? "text-primary bg-primary/5" : ""}`}>
+                Data
+              </Link>
+              <Link href="/docs" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location.startsWith("/docs") ? "text-primary bg-primary/5" : ""}`}>
+                Docs
+              </Link>
+            </nav>
           </div>
 
           <div className="flex items-center gap-4">
@@ -60,10 +75,51 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 flex flex-col">
         {children}
       </main>
-      <footer className="border-t border-border/40 py-8 text-center text-sm text-muted-foreground">
-        <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
-          <span>&copy; {new Date().getFullYear()} Huygens Labs</span>
-          <span className="opacity-60 font-serif italic">Observation. Curiosity. Patience.</span>
+      <footer className="border-t border-border/40 py-16 text-sm text-muted-foreground bg-secondary/5 mt-auto">
+        <div className="container mx-auto px-4 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 mb-12">
+          <div className="col-span-2 lg:col-span-2">
+            <Link href="/" className="text-xl font-serif font-medium tracking-tight text-primary flex items-center gap-2 mb-4">
+              Huygens <span className="opacity-60">SoilForce</span>
+            </Link>
+            <p className="text-muted-foreground max-w-sm leading-relaxed mb-6">
+              A distributed, citizen-science network collecting granular environmental data.
+            </p>
+            <span className="opacity-60 font-serif italic">Observation. Curiosity. Patience.</span>
+          </div>
+          <div>
+            <h4 className="font-medium text-foreground mb-4">Application</h4>
+            <ul className="space-y-3">
+              <li><Link href="/dashboard" className="hover:text-primary transition-colors">Dashboard</Link></li>
+              <li><Link href="/stations" className="hover:text-primary transition-colors">Stations</Link></li>
+              <li><Link href="/settings" className="hover:text-primary transition-colors">Settings</Link></li>
+              <li><Link href="/signup" className="hover:text-primary transition-colors">Sign Up</Link></li>
+              <li><Link href="/login" className="hover:text-primary transition-colors">Log In</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-medium text-foreground mb-4">Resources</h4>
+            <ul className="space-y-3">
+              <li><Link href="/network" className="hover:text-primary transition-colors">Network Map</Link></li>
+              <li><Link href="/data" className="hover:text-primary transition-colors">Data Explorer</Link></li>
+              <li><Link href="/docs" className="hover:text-primary transition-colors">Documentation</Link></li>
+              <li><Link href="/docs/hardware" className="hover:text-primary transition-colors">Hardware Guide</Link></li>
+              <li><Link href="/store" className="hover:text-primary transition-colors">Equipment Store</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-medium text-foreground mb-4">Company</h4>
+            <ul className="space-y-3">
+              <li><Link href="/investors" className="hover:text-primary transition-colors">Investors</Link></li>
+              <li><Link href="/support" className="hover:text-primary transition-colors">Support</Link></li>
+              <li><Link href="/contact" className="hover:text-primary transition-colors">Contact Us</Link></li>
+              <li><Link href="/legal/terms" className="hover:text-primary transition-colors">Terms of Service</Link></li>
+              <li><Link href="/legal/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/legal/data-license" className="hover:text-primary transition-colors">Data License</Link></li>
+            </ul>
+          </div>
+        </div>
+        <div className="container mx-auto px-4 pt-8 border-t border-border/40 flex flex-col md:flex-row justify-between items-center gap-4">
+          <span>&copy; {new Date().getFullYear()} Huygens Labs. All rights reserved.</span>
         </div>
       </footer>
     </div>

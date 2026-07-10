@@ -1,9 +1,13 @@
+import { useState } from "react";
 import { useRoute } from "wouter";
-import { useStation, useStationReadings } from "@/hooks/use-supabase";
+import { useStation, useStationReadings, useStationSensors } from "@/hooks/use-supabase";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { CopyIcon, CheckIcon } from "lucide-react";
 
 export default function StationDetail() {
   const [, params] = useRoute("/stations/:id");
@@ -11,6 +15,17 @@ export default function StationDetail() {
   
   const { data: station, isLoading: stationLoading } = useStation(id || "");
   const { data: readings, isLoading: readingsLoading } = useStationReadings(id || "");
+  const { data: sensors, isLoading: sensorsLoading } = useStationSensors(id || "");
+
+  const [copied, setCopied] = useState(false);
+
+  const copyToken = () => {
+    if (station?.ingest_token) {
+      navigator.clipboard.writeText(station.ingest_token);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   if (stationLoading) {
     return (
@@ -39,14 +54,26 @@ export default function StationDetail() {
 
   return (
     <div className="container mx-auto px-4 py-12 max-w-5xl animate-in fade-in duration-700">
-      <div className="mb-12">
-        <div className="flex items-center gap-3 mb-2">
-          <h1 className="text-3xl font-serif text-primary">{station.name}</h1>
-          <span className={`h-2.5 w-2.5 rounded-full ${station.status === 'active' ? 'bg-green-500' : station.status === 'maintenance' ? 'bg-yellow-500' : 'bg-red-500'}`} />
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
+        <div>
+          <div className="flex items-center gap-3 mb-2">
+            <h1 className="text-3xl font-serif text-primary">{station.name}</h1>
+            <span className={`h-2.5 w-2.5 rounded-full ${station.status === 'active' ? 'bg-green-500' : station.status === 'maintenance' ? 'bg-yellow-500' : 'bg-red-500'}`} />
+          </div>
+          <p className="text-muted-foreground font-light capitalize">
+            {station.station_type} Instrument • Registered {format(new Date(station.created_at), 'MMM d, yyyy')}
+          </p>
         </div>
-        <p className="text-muted-foreground font-light capitalize">
-          {station.station_type} Instrument • Registered {format(new Date(station.created_at), 'MMM d, yyyy')}
-        </p>
+        
+        <div className="flex items-center gap-2 bg-muted/50 py-1.5 px-3 rounded-full border border-border/50 text-sm">
+          <span className="text-muted-foreground font-medium">Token:</span>
+          <code className="font-mono text-xs opacity-70">
+            {station.ingest_token.substring(0, 8)}...{station.ingest_token.substring(station.ingest_token.length - 4)}
+          </code>
+          <Button variant="ghost" size="icon" className="h-6 w-6 ml-2" onClick={copyToken}>
+            {copied ? <CheckIcon className="h-3 w-3 text-green-500" /> : <CopyIcon className="h-3 w-3" />}
+          </Button>
+        </div>
       </div>
 
       <div className="grid md:grid-cols-4 gap-6 mb-12">
@@ -93,7 +120,15 @@ export default function StationDetail() {
         </Card>
       </div>
 
-      <div className="space-y-12">
+      <div className="space-y-6">
+        <div className="flex flex-wrap gap-2">
+          {!sensorsLoading && sensors?.map(ss => (
+            <Badge key={ss.id} variant="secondary" className="font-mono text-xs">
+              {ss.sensor_types?.name} ({ss.sensor_types?.unit})
+            </Badge>
+          ))}
+        </div>
+
         <Card className="border-border/50 shadow-sm overflow-hidden">
           <CardHeader className="border-b border-border/50 bg-card/30">
             <CardTitle className="text-lg font-serif">Environmental Timeline</CardTitle>

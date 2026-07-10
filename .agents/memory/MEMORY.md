@@ -1,0 +1,2 @@
+- [Subagent scope sizing](subagent-task-sizing.md) — a single DESIGN subagent task covering 5+ new pages/flows tends to defer/stall instead of implementing; split into parallel focused subtasks.
+- [JSX code-snippet blocks](jsx-code-snippet-syntax.md) — never hand-write raw text with `{`/`}`/quotes inside `<pre>`/JSX; build lines as a string array and `.join('\n')` instead.

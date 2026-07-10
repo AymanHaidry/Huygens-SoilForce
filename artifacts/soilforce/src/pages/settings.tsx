@@ -79,7 +79,7 @@ export default function Settings() {
               <div className="space-y-2">
                 <Label>Role</Label>
                 <div className="text-sm px-3 py-2 bg-muted/30 border border-border/50 rounded-md capitalize w-max text-muted-foreground">
-                  {profile?.role || 'individual'}
+                  {profile?.account_type || 'individual'}
                 </div>
               </div>
               <div className="pt-4">

@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { useUserStations, useCreateStation } from "@/hooks/use-supabase";
+import { useUserStations, useCreateStation, useDeviceTypes, useSensorTypes, useCreateStationSensors, Station } from "@/hooks/use-supabase";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
+import { CopyIcon, CheckIcon } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -21,31 +23,79 @@ import {
 export default function Stations() {
   const { user } = useAuth();
   const { data: stations, isLoading } = useUserStations(user?.id);
+  const { data: deviceTypes } = useDeviceTypes();
+  const { data: sensorTypes } = useSensorTypes();
+  
   const createStation = useCreateStation();
+  const createStationSensors = useCreateStationSensors();
+  
   const [open, setOpen] = useState(false);
+  const [step, setStep] = useState(1);
 
+  // Form State
   const [name, setName] = useState("");
   const [type, setType] = useState<"diy" | "kit">("diy");
   const [lat, setLat] = useState("");
   const [lng, setLng] = useState("");
+  const [deviceTypeId, setDeviceTypeId] = useState("");
+  const [selectedSensors, setSelectedSensors] = useState<string[]>([]);
+  const [createdStation, setCreatedStation] = useState<Station | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) return;
-    
-    await createStation.mutateAsync({
-      name,
-      station_type: type,
-      latitude: lat ? parseFloat(lat) : null,
-      longitude: lng ? parseFloat(lng) : null,
-      owner_id: user.id,
-      school_id: null,
-    });
-    
-    setOpen(false);
+  const resetForm = () => {
+    setStep(1);
     setName("");
     setLat("");
     setLng("");
+    setDeviceTypeId("");
+    setSelectedSensors([]);
+    setCreatedStation(null);
+  };
+
+  const handleOpenChange = (newOpen: boolean) => {
+    if (!newOpen) resetForm();
+    setOpen(newOpen);
+  };
+
+  const handleCreate = async () => {
+    if (!user) return;
+    try {
+      const station = await createStation.mutateAsync({
+        name,
+        station_type: type,
+        latitude: lat ? parseFloat(lat) : null,
+        longitude: lng ? parseFloat(lng) : null,
+        owner_id: user.id,
+        institution_id: null,
+        device_type_id: deviceTypeId || null,
+      });
+
+      if (station && selectedSensors.length > 0) {
+        await createStationSensors.mutateAsync({
+          stationId: station.id,
+          sensorTypeIds: selectedSensors
+        });
+      }
+      
+      setCreatedStation(station);
+      setStep(4);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const toggleSensor = (id: string) => {
+    setSelectedSensors(prev => 
+      prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]
+    );
+  };
+
+  const copyToken = () => {
+    if (createdStation) {
+      navigator.clipboard.writeText(createdStation.ingest_token);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   return (
@@ -56,72 +106,141 @@ export default function Stations() {
           <p className="text-muted-foreground font-light">Manage your deployed sensor stations.</p>
         </div>
         
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={handleOpenChange}>
           <DialogTrigger asChild>
             <Button className="rounded-full px-6">Register Station</Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
+          <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
-              <DialogTitle className="font-serif text-xl">Register New Instrument</DialogTitle>
+              <DialogTitle className="font-serif text-xl">
+                {step === 4 ? "Station Registered" : `Register Instrument (Step ${step} of 3)`}
+              </DialogTitle>
               <DialogDescription>
-                Add a new station to the network to begin transmitting data.
+                {step === 1 && "Basic information and location."}
+                {step === 2 && "Select the hardware platform."}
+                {step === 3 && "Select the attached sensors."}
+                {step === 4 && "Configure your device to start transmitting."}
               </DialogDescription>
             </DialogHeader>
-            <form onSubmit={handleCreate} className="space-y-6 mt-4">
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="name">Station Name</Label>
-                  <Input 
-                    id="name" 
-                    value={name} 
-                    onChange={(e) => setName(e.target.value)} 
-                    placeholder="e.g. South Garden Sensor" 
-                    required 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="type">Hardware Type</Label>
-                  <Select value={type} onValueChange={(v: "diy" | "kit") => setType(v)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="diy">DIY Build</SelectItem>
-                      <SelectItem value="kit">Official Kit</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
+            
+            <div className="mt-4">
+              {step === 1 && (
+                <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="lat">Latitude (Optional)</Label>
-                    <Input 
-                      id="lat" 
-                      type="number" 
-                      step="any" 
-                      value={lat} 
-                      onChange={(e) => setLat(e.target.value)} 
-                      placeholder="45.52" 
-                    />
+                    <Label htmlFor="name">Station Name</Label>
+                    <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. South Garden Sensor" required />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lng">Longitude (Optional)</Label>
-                    <Input 
-                      id="lng" 
-                      type="number" 
-                      step="any" 
-                      value={lng} 
-                      onChange={(e) => setLng(e.target.value)} 
-                      placeholder="-122.68" 
-                    />
+                    <Label htmlFor="type">Build Type</Label>
+                    <Select value={type} onValueChange={(v: "diy" | "kit") => setType(v)}>
+                      <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="diy">DIY Build</SelectItem>
+                        <SelectItem value="kit">Official Kit</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="lat">Latitude (Optional)</Label>
+                      <Input id="lat" type="number" step="any" value={lat} onChange={(e) => setLat(e.target.value)} placeholder="45.52" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="lng">Longitude (Optional)</Label>
+                      <Input id="lng" type="number" step="any" value={lng} onChange={(e) => setLng(e.target.value)} placeholder="-122.68" />
+                    </div>
+                  </div>
+                  <div className="flex justify-end pt-4">
+                    <Button onClick={() => setStep(2)} disabled={!name}>Next</Button>
                   </div>
                 </div>
-              </div>
-              <div className="flex justify-end">
-                <Button type="submit" disabled={createStation.isPending}>
-                  {createStation.isPending ? "Registering..." : "Register"}
-                </Button>
-              </div>
-            </form>
+              )}
+
+              {step === 2 && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto p-1">
+                    {deviceTypes?.map(dt => (
+                      <Card 
+                        key={dt.id}
+                        className={`cursor-pointer transition-colors ${deviceTypeId === dt.id ? 'border-primary bg-primary/5' : 'hover:border-primary/50'}`}
+                        onClick={() => setDeviceTypeId(dt.id)}
+                      >
+                        <CardContent className="p-4">
+                          <div className="font-medium text-sm">{dt.name}</div>
+                          <div className="text-xs text-muted-foreground mt-1 capitalize">{dt.category} • {dt.connectivity}</div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                  <div className="flex justify-between pt-4">
+                    <Button variant="outline" onClick={() => setStep(1)}>Back</Button>
+                    <Button onClick={() => setStep(3)} disabled={!deviceTypeId}>Next</Button>
+                  </div>
+                </div>
+              )}
+
+              {step === 3 && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto p-1">
+                    {sensorTypes?.map(st => (
+                      <div key={st.id} className="flex items-center space-x-2 bg-muted/30 p-3 rounded-lg border border-border/50">
+                        <Checkbox 
+                          id={st.id} 
+                          checked={selectedSensors.includes(st.id)}
+                          onCheckedChange={() => toggleSensor(st.id)}
+                        />
+                        <div className="grid gap-1.5 leading-none cursor-pointer" onClick={() => toggleSensor(st.id)}>
+                          <Label htmlFor={st.id} className="cursor-pointer">{st.name}</Label>
+                          <p className="text-xs text-muted-foreground">Unit: {st.unit}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex justify-between pt-4">
+                    <Button variant="outline" onClick={() => setStep(2)}>Back</Button>
+                    <Button onClick={handleCreate} disabled={createStation.isPending}>
+                      {createStation.isPending ? "Creating..." : "Create Station"}
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {step === 4 && createdStation && (
+                <div className="space-y-6 animate-in fade-in">
+                  <div className="bg-primary/10 border border-primary/20 p-4 rounded-lg">
+                    <Label className="text-primary font-medium mb-2 block">Secret Ingest Token</Label>
+                    <div className="flex items-center gap-2">
+                      <code className="flex-1 bg-background p-2 rounded text-sm break-all font-mono">
+                        {createdStation.ingest_token}
+                      </code>
+                      <Button variant="outline" size="icon" onClick={copyToken}>
+                        {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      Use this token to authenticate API requests from your device. Keep it secret!
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>cURL Example</Label>
+                    <pre className="bg-muted p-3 rounded-lg text-xs font-mono overflow-x-auto text-muted-foreground">
+{`curl -X POST https://[SUPABASE_URL]/rest/v1/rpc/ingest_reading \\
+-H "Content-Type: application/json" \\
+-H "apikey: [SUPABASE_ANON_KEY]" \\
+-d '{
+  "p_ingest_token": "${createdStation.ingest_token}",
+  "p_temperature": 25.4
+}'`}
+                    </pre>
+                  </div>
+
+                  <div className="flex justify-end pt-4">
+                    <Button onClick={() => setOpen(false)}>Done</Button>
+                  </div>
+                </div>
+              )}
+            </div>
           </DialogContent>
         </Dialog>
       </div>
