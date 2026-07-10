@@ -19,8 +19,9 @@ A citizen-science platform where schools and individuals deploy environmental se
 ## Where things live
 
 - `artifacts/soilforce/src/lib/supabaseClient.ts` — Supabase client, reads `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`
-- `artifacts/soilforce/supabase/schema.sql` — source-of-truth SQL schema (tables, RLS policies, triggers) — run manually in the Supabase SQL Editor
+- `artifacts/soilforce/supabase/schema.sql` — source-of-truth SQL schema (tables, RLS policies, triggers, `ingest_reading` RPC) — run manually in the Supabase SQL Editor
 - `artifacts/soilforce/vercel.json` — Vercel deployment config for this pnpm-workspace subproject
+- `artifacts/soilforce/tools/serial_bridge.py` — real, standalone Python backend that runs on a user's PC, reads JSON lines from a device's USB Serial Monitor, and POSTs each reading to the Supabase `ingest_reading` RPC. For microcontrollers with no WiFi of their own (e.g. plain Arduino Uno). See `artifacts/soilforce/tools/README.md`.
 
 ## Architecture decisions
 

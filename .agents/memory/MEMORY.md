@@ -1,2 +1,3 @@
 - [Subagent scope sizing](subagent-task-sizing.md) — a single DESIGN subagent task covering 5+ new pages/flows tends to defer/stall instead of implementing; split into parallel focused subtasks.
 - [JSX code-snippet blocks](jsx-code-snippet-syntax.md) — never hand-write raw text with `{`/`}`/quotes inside `<pre>`/JSX; build lines as a string array and `.join('\n')` instead.
+- [Design subagent font swaps](design-subagent-font-swaps.md) — when a redesign changes CSS font-family vars to a new typeface, also add it to the Google Fonts `<link>` in index.html or it silently falls back.

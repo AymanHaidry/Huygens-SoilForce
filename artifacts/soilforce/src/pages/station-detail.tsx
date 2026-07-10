@@ -65,15 +65,17 @@ export default function StationDetail() {
           </p>
         </div>
         
-        <div className="flex items-center gap-2 bg-muted/50 py-1.5 px-3 rounded-full border border-border/50 text-sm">
-          <span className="text-muted-foreground font-medium">Token:</span>
-          <code className="font-mono text-xs opacity-70">
-            {station.ingest_token.substring(0, 8)}...{station.ingest_token.substring(station.ingest_token.length - 4)}
-          </code>
-          <Button variant="ghost" size="icon" className="h-6 w-6 ml-2" onClick={copyToken}>
-            {copied ? <CheckIcon className="h-3 w-3 text-green-500" /> : <CopyIcon className="h-3 w-3" />}
-          </Button>
-        </div>
+        {station.ingest_token && (
+          <div className="flex items-center gap-2 bg-muted/50 py-1.5 px-3 rounded-full border border-border/50 text-sm">
+            <span className="text-muted-foreground font-medium">Token:</span>
+            <code className="font-mono text-xs opacity-70">
+              {station.ingest_token.substring(0, 8)}...{station.ingest_token.substring(station.ingest_token.length - 4)}
+            </code>
+            <Button variant="ghost" size="icon" className="h-6 w-6 ml-2" onClick={copyToken}>
+              {copied ? <CheckIcon className="h-3 w-3 text-green-500" /> : <CopyIcon className="h-3 w-3" />}
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="grid md:grid-cols-4 gap-6 mb-12">

@@ -57,82 +57,82 @@
 }
 
 :root {
-  --button-outline: rgba(0,0,0, .10);
-  --badge-outline: rgba(0,0,0, .05);
+  --button-outline: rgba(60, 40, 30, .10);
+  --badge-outline: rgba(60, 40, 30, .05);
   --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(0,0,0, .03);
-  --elevate-2: rgba(0,0,0, .08);
+  --elevate-1: rgba(60, 40, 30, .03);
+  --elevate-2: rgba(60, 40, 30, .08);
 
-  /* Scientific, calm, observation vibe */
-  /* Background: Off-white parchment */
-  --background: 40 20% 98%;
-  --foreground: 210 20% 23%;
+  /* Warm, Friendly, Anthropic-style aesthetic */
+  /* Background: Warm Cream/Beige */
+  --background: 35 30% 96%;
+  --foreground: 20 20% 15%;
 
-  --border: 40 10% 85%;
-  --input: 40 10% 85%;
-  --ring: 135 15% 40%;
+  --border: 35 20% 88%;
+  --input: 35 20% 88%;
+  --ring: 25 50% 45%;
 
-  /* Cards: slightly lighter than background */
+  /* Cards: Soft warm off-white */
   --card: 0 0% 100%;
-  --card-foreground: 210 20% 23%;
-  --card-border: 40 10% 90%;
+  --card-foreground: 20 20% 15%;
+  --card-border: 35 20% 92%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 210 20% 23%;
-  --popover-border: 40 10% 90%;
+  --popover-foreground: 20 20% 15%;
+  --popover-border: 35 20% 92%;
 
-  /* Primary: Slate / Forest */
-  --primary: 210 20% 23%;
-  --primary-foreground: 40 20% 98%;
+  /* Primary: Warm Brown / Terracotta */
+  --primary: 25 50% 35%;
+  --primary-foreground: 35 30% 96%;
 
-  /* Secondary: Muted Sage */
-  --secondary: 135 10% 55%;
-  --secondary-foreground: 40 20% 98%;
+  /* Secondary: Soft Ochre / Sand */
+  --secondary: 35 40% 85%;
+  --secondary-foreground: 25 50% 25%;
 
-  /* Muted: very pale gray-green */
-  --muted: 135 5% 92%;
-  --muted-foreground: 135 5% 45%;
+  /* Muted: very pale warm beige */
+  --muted: 35 20% 92%;
+  --muted-foreground: 25 15% 45%;
 
-  /* Accent: Pale Sand/Rust */
-  --accent: 30 20% 90%;
-  --accent-foreground: 30 40% 30%;
+  /* Accent: Terracotta */
+  --accent: 25 60% 90%;
+  --accent-foreground: 25 70% 30%;
 
-  --destructive: 0 40% 50%;
+  --destructive: 0 60% 45%;
   --destructive-foreground: 0 0% 100%;
 
-  --chart-1: 135 15% 40%;
-  --chart-2: 210 20% 40%;
-  --chart-3: 30 30% 50%;
-  --chart-4: 180 15% 60%;
-  --chart-5: 0 20% 60%;
+  --chart-1: 25 50% 45%;
+  --chart-2: 35 40% 50%;
+  --chart-3: 15 40% 40%;
+  --chart-4: 45 30% 55%;
+  --chart-5: 25 30% 65%;
 
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-serif: 'Georgia', serif;
-  --app-font-mono: 'Menlo', monospace;
-  --radius: 0.25rem;
+  --app-font-sans: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --app-font-serif: 'Fraunces', 'Georgia', serif;
+  --app-font-mono: 'JetBrains Mono', monospace;
+  --radius: 0.85rem;
 }
 
 .dark {
-  --background: 210 20% 15%;
-  --foreground: 40 20% 90%;
-  --border: 210 15% 25%;
-  --input: 210 15% 25%;
-  --ring: 135 15% 50%;
-  --card: 210 20% 18%;
-  --card-foreground: 40 20% 90%;
-  --card-border: 210 15% 25%;
-  --popover: 210 20% 18%;
-  --popover-foreground: 40 20% 90%;
-  --popover-border: 210 15% 25%;
-  --primary: 40 20% 90%;
-  --primary-foreground: 210 20% 15%;
-  --secondary: 135 10% 45%;
-  --secondary-foreground: 40 20% 90%;
-  --muted: 210 15% 25%;
-  --muted-foreground: 210 10% 65%;
-  --accent: 210 15% 30%;
-  --accent-foreground: 40 20% 90%;
-  --destructive: 0 40% 50%;
+  --background: 20 20% 10%;
+  --foreground: 35 30% 90%;
+  --border: 20 15% 20%;
+  --input: 20 15% 20%;
+  --ring: 25 50% 50%;
+  --card: 20 20% 13%;
+  --card-foreground: 35 30% 90%;
+  --card-border: 20 15% 20%;
+  --popover: 20 20% 13%;
+  --popover-foreground: 35 30% 90%;
+  --popover-border: 20 15% 20%;
+  --primary: 25 60% 70%;
+  --primary-foreground: 20 20% 10%;
+  --secondary: 35 20% 25%;
+  --secondary-foreground: 35 30% 90%;
+  --muted: 20 15% 20%;
+  --muted-foreground: 20 10% 65%;
+  --accent: 25 40% 25%;
+  --accent-foreground: 25 60% 80%;
+  --destructive: 0 50% 40%;
   --destructive-foreground: 0 0% 100%;
 }
 

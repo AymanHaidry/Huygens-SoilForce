@@ -2,6 +2,14 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile } from "@/hooks/use-supabase";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { ChevronDown } from "lucide-react";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { session, user, loading } = useAuth();
@@ -18,31 +26,81 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Link href="/" className="text-lg font-serif font-medium tracking-tight text-primary flex items-center gap-2">
               Huygens <span className="opacity-60">SoilForce</span>
             </Link>
-            <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-muted-foreground">
+            <nav className="hidden lg:flex items-center gap-1 text-sm font-medium text-muted-foreground">
               {(!isPublicPage && session) && (
-                <>
-                  <Link href="/dashboard" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location === "/dashboard" ? "text-primary bg-primary/5" : ""}`}>
-                    Dashboard
-                  </Link>
-                  <Link href="/stations" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location.startsWith("/stations") ? "text-primary bg-primary/5" : ""}`}>
-                    Stations
-                  </Link>
-                  {profile?.account_type === 'institution_admin' && (
-                    <Link href="/institution/members" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location.startsWith("/institution") ? "text-primary bg-primary/5" : ""}`}>
-                      Institution
-                    </Link>
-                  )}
-                </>
+                <DropdownMenu>
+                  <DropdownMenuTrigger className="flex items-center gap-1 px-3 py-2 rounded-md transition-colors hover:text-primary outline-none">
+                    Application <ChevronDown className="w-4 h-4 opacity-50" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-48">
+                    <DropdownMenuItem asChild>
+                      <Link href="/dashboard" className="w-full">Dashboard</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/stations" className="w-full">Stations</Link>
+                    </DropdownMenuItem>
+                    {profile?.account_type === 'institution_admin' && (
+                      <DropdownMenuItem asChild>
+                        <Link href="/institution/members" className="w-full">Institution</Link>
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href="/settings" className="w-full">Settings</Link>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
-              <Link href="/network" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location === "/network" ? "text-primary bg-primary/5" : ""}`}>
-                Network
-              </Link>
-              <Link href="/data" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location === "/data" ? "text-primary bg-primary/5" : ""}`}>
-                Data
-              </Link>
-              <Link href="/docs" className={`px-3 py-2 rounded-md transition-colors hover:text-primary ${location.startsWith("/docs") ? "text-primary bg-primary/5" : ""}`}>
-                Docs
-              </Link>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex items-center gap-1 px-3 py-2 rounded-md transition-colors hover:text-primary outline-none">
+                  Resources <ChevronDown className="w-4 h-4 opacity-50" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-48">
+                  <DropdownMenuItem asChild>
+                    <Link href="/network" className="w-full">Network Map</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/data" className="w-full">Data Explorer</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/docs" className="w-full">Documentation</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/docs/hardware" className="w-full">Hardware Guide</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/store" className="w-full">Equipment Store</Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex items-center gap-1 px-3 py-2 rounded-md transition-colors hover:text-primary outline-none">
+                  Company <ChevronDown className="w-4 h-4 opacity-50" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-56">
+                  <DropdownMenuItem asChild>
+                    <Link href="/investors" className="w-full">Investors</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/support" className="w-full">Support</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/contact" className="w-full">Contact Us</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/legal/terms" className="w-full">Terms of Service</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/legal/privacy" className="w-full">Privacy Policy</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/legal/data-license" className="w-full">Data License</Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </nav>
           </div>
 

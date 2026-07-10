@@ -2,7 +2,7 @@ import { useDeviceTypes } from "@/hooks/use-supabase";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Terminal } from "lucide-react";
+import { Terminal, Usb } from "lucide-react";
 
 export default function DocsHardware() {
   const { data: deviceTypes, isLoading } = useDeviceTypes();
@@ -94,6 +94,45 @@ export default function DocsHardware() {
             </div>
           ))
         )}
+      </div>
+
+      <div className="mt-16 pt-12 border-t border-border/40 space-y-6">
+        <div className="flex items-center gap-3">
+          <Usb className="w-6 h-6 text-primary" />
+          <h2 className="text-2xl font-serif text-foreground">No WiFi on your board? Use the Serial Bridge</h2>
+        </div>
+        <p className="text-muted-foreground max-w-2xl">
+          A plain Arduino Uno (non-WiFi) can only talk over USB. Plug it into a
+          laptop, Raspberry Pi, or any always-on computer, and run our real
+          Python bridge script there — it reads JSON lines from the Serial
+          Monitor and forwards each one to the same <code className="font-mono text-xs bg-muted px-1 py-0.5 rounded">ingest_reading</code> API
+          endpoint a WiFi device would call directly. This is a real, working
+          backend process, not a mock — every reading it forwards lands in
+          your live SoilForce dataset.
+        </p>
+        <Card className="bg-[#1e1e1e] border-border/20 shadow-none text-gray-300 font-mono text-sm overflow-hidden">
+          <CardHeader className="bg-[#2d2d2d] py-2 px-4 border-b border-border/10">
+            <div className="flex items-center gap-2">
+              <Terminal className="w-4 h-4 text-gray-400" />
+              <span className="text-gray-400 text-xs font-sans">Run it: artifacts/soilforce/tools/serial_bridge.py</span>
+            </div>
+          </CardHeader>
+          <CardContent className="p-4 overflow-x-auto">
+            <pre>{[
+  'pip install -r tools/requirements.txt',
+  '',
+  'python tools/serial_bridge.py \\',
+  '  --port /dev/ttyUSB0 \\',
+  '  --baud 115200 \\',
+  '  --supabase-url ${SUPABASE_URL} \\',
+  '  --anon-key <SUPABASE_ANON_KEY> \\',
+  '  --ingest-token <STATION_INGEST_TOKEN>',
+].join('\n')}</pre>
+          </CardContent>
+        </Card>
+        <p className="text-sm text-muted-foreground">
+          Full source and README: <code className="font-mono text-xs bg-muted px-1 py-0.5 rounded">artifacts/soilforce/tools/serial_bridge.py</code>
+        </p>
       </div>
     </div>
   );
