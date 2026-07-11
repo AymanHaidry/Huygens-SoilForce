@@ -19,6 +19,9 @@ import InstitutionMembers from "@/pages/institution-members";
 
 import DataExplorer from "@/pages/data-explorer";
 import Docs from "@/pages/docs";
+import DocsSetup from "@/pages/docs-setup";
+import DocsFirmware from "@/pages/docs-firmware";
+import DocsApi from "@/pages/docs-api";
 import DocsHardware from "@/pages/docs-hardware";
 import Store from "@/pages/store";
 import Investors from "@/pages/investors";
@@ -38,6 +41,9 @@ function Router() {
         
         <Route path="/data" component={DataExplorer} />
         <Route path="/docs" component={Docs} />
+        <Route path="/docs/setup" component={DocsSetup} />
+        <Route path="/docs/firmware" component={DocsFirmware} />
+        <Route path="/docs/api" component={DocsApi} />
         <Route path="/docs/hardware" component={DocsHardware} />
         <Route path="/store" component={Store} />
         <Route path="/investors" component={Investors} />
