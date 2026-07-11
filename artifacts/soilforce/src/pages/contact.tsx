@@ -42,7 +42,7 @@ export default function Contact() {
               <div>
                 <h3 className="font-medium text-foreground">Email</h3>
                 <p className="text-muted-foreground mb-1">For all general inquiries:</p>
-                <a href="mailto:hello@huygenslabs.example" className="text-primary hover:underline font-mono text-sm">hello@huygenslabs.example</a>
+                <a href="mailto:aymanhaidry2022@outlook.com" className="text-primary hover:underline font-mono text-sm">aymanhaidry2022@outlook.com</a>
               </div>
             </div>
             

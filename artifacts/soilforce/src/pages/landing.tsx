@@ -2,15 +2,33 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useSensorTypes, useDeviceTypes, useNetworkStatsExtended } from "@/hooks/use-supabase";
 import { Droplets, Thermometer, Wind, Sun, Activity, Layers, Database, Code, ShieldCheck, HelpCircle, Phone, Cpu, FileText, ShoppingCart, TrendingUp } from "lucide-react";
-import seedlingImg from "@/assets/seedling.png";
-import soilCrossSectionImg from "@/assets/soil-cross-section.png";
-import sensorStationImg from "@/assets/sensor-station.png";
-import weatherImg from "@/assets/weather.png";
-import sunImg from "@/assets/sun.png";
+const FALLBACK_DEVICE_TYPES = [
+  { id: "esp32-devkit",       name: "ESP32 DevKit",          category: "microcontroller", connectivity: "wifi" },
+  { id: "esp8266-nodemcu",    name: "ESP8266 NodeMCU",       category: "microcontroller", connectivity: "wifi" },
+  { id: "arduino-uno-wifi",   name: "Arduino Uno WiFi Rev2", category: "microcontroller", connectivity: "wifi" },
+  { id: "raspberry-pi",       name: "Raspberry Pi",          category: "sbc",             connectivity: "wifi" },
+  { id: "lorawan-field-node", name: "LoRaWAN Field Node",    category: "microcontroller", connectivity: "lorawan" },
+  { id: "soilforce-kit",      name: "SoilForce Starter Kit", category: "kit",             connectivity: "wifi" },
+];
+
+const FALLBACK_SENSOR_TYPES = [
+  { id: "soil-moisture",    name: "Soil Moisture",       unit: "%",       category: "soil" },
+  { id: "temperature",      name: "Air Temperature",     unit: "°C",      category: "atmosphere" },
+  { id: "humidity",         name: "Air Humidity",        unit: "%",       category: "atmosphere" },
+  { id: "pressure",         name: "Barometric Pressure", unit: "hPa",     category: "atmosphere" },
+  { id: "rainfall",         name: "Rainfall",            unit: "mm",      category: "precipitation" },
+  { id: "light",            name: "Light",               unit: "lux",     category: "radiation" },
+  { id: "soil-temperature", name: "Soil Temperature",    unit: "°C",      category: "soil" },
+  { id: "soil-ph",          name: "Soil pH",             unit: "pH",      category: "soil" },
+  { id: "wind-speed",       name: "Wind Speed",          unit: "m/s",     category: "atmosphere" },
+  { id: "uv-index",         name: "UV Index",            unit: "UV index",category: "radiation" },
+];
 
 export default function Landing() {
-  const { data: sensorTypes } = useSensorTypes();
-  const { data: deviceTypes } = useDeviceTypes();
+  const { data: sensorTypesRaw } = useSensorTypes();
+  const { data: deviceTypesRaw } = useDeviceTypes();
+  const sensorTypes = (sensorTypesRaw && sensorTypesRaw.length > 0) ? sensorTypesRaw : FALLBACK_SENSOR_TYPES;
+  const deviceTypes = (deviceTypesRaw && deviceTypesRaw.length > 0) ? deviceTypesRaw : FALLBACK_DEVICE_TYPES;
   const { data: networkStats } = useNetworkStatsExtended();
 
   const getSensorIcon = (category: string) => {
@@ -27,13 +45,6 @@ export default function Landing() {
     <div className="flex flex-col w-full">
       {/* 1. Hero */}
       <section className="w-full min-h-[85vh] flex flex-col items-center justify-center py-24 md:py-32 px-4 relative overflow-hidden bg-gradient-to-b from-background to-secondary/10 border-b border-border/40">
-        <div className="absolute top-10 right-10 w-64 h-64 opacity-20 pointer-events-none animate-pulse">
-           <img src={sunImg} alt="" className="w-full h-full object-contain" />
-        </div>
-        <div className="absolute bottom-10 left-10 w-48 h-48 opacity-20 pointer-events-none">
-           <img src={seedlingImg} alt="" className="w-full h-full object-contain" />
-        </div>
-        
         <div className="max-w-5xl mx-auto text-center z-10 space-y-8">
           <div className="inline-flex items-center rounded-full border border-border/50 bg-background/50 backdrop-blur-sm px-3 py-1 text-sm font-mono text-muted-foreground mb-4">
             <span className="flex h-2 w-2 rounded-full bg-green-500 mr-2"></span>
@@ -75,11 +86,21 @@ export default function Landing() {
                 Micro-climates, soil moisture retention rates, and localized thermal gradients become visible, enabling researchers to build predictive models with unprecedented accuracy.
               </p>
             </div>
-            <div className="relative">
-              <img src={soilCrossSectionImg} alt="Soil cross section illustration" className="w-full h-auto rounded-3xl shadow-xl border border-border/50" />
-              <div className="absolute -bottom-6 -right-6 w-32 h-32 hidden md:block">
-                 <img src={weatherImg} alt="" className="w-full h-full object-contain" />
-              </div>
+            <div className="relative bg-secondary/10 rounded-3xl border border-border/50 p-8 flex flex-col gap-4">
+              {[
+                { label: "Soil Moisture", value: "42.5%", trend: "▲ 3.1%" },
+                { label: "Air Temperature", value: "21.1°C", trend: "▼ 0.4°C" },
+                { label: "Barometric Pressure", value: "1013 hPa", trend: "stable" },
+                { label: "Rainfall (24h)", value: "3.2 mm", trend: "▲ 1.8mm" },
+              ].map(row => (
+                <div key={row.label} className="flex items-center justify-between border-b border-border/30 pb-3 last:border-0 last:pb-0">
+                  <span className="text-sm text-muted-foreground font-mono">{row.label}</span>
+                  <div className="flex items-center gap-4">
+                    <span className="font-medium text-foreground tabular-nums">{row.value}</span>
+                    <span className="text-xs text-muted-foreground/60 w-16 text-right">{row.trend}</span>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -88,17 +109,12 @@ export default function Landing() {
       {/* 3. Data We Collect */}
       <section className="w-full py-24 md:py-32 px-4 bg-secondary/5 border-b border-border/40">
         <div className="max-w-6xl mx-auto">
-          <div className="mb-16 flex flex-col md:flex-row gap-8 items-center">
-            <div className="flex-1">
-              <h2 className="text-sm font-mono tracking-widest uppercase text-muted-foreground mb-4">Telemetry</h2>
-              <h3 className="text-3xl md:text-5xl font-serif text-primary leading-tight">The parameters we measure.</h3>
-              <p className="mt-6 text-xl text-muted-foreground max-w-2xl font-light">
-                Our schema accommodates a wide spectrum of environmental inputs, continuously expanding as new instrumentation is certified.
-              </p>
-            </div>
-            <div className="w-48 h-48 shrink-0">
-               <img src={sensorStationImg} alt="Sensor station illustration" className="w-full h-full object-contain" />
-            </div>
+          <div className="mb-16">
+            <h2 className="text-sm font-mono tracking-widest uppercase text-muted-foreground mb-4">Telemetry</h2>
+            <h3 className="text-3xl md:text-5xl font-serif text-primary leading-tight">The parameters we measure.</h3>
+            <p className="mt-6 text-xl text-muted-foreground max-w-2xl font-light">
+              Our schema accommodates a wide spectrum of environmental inputs, continuously expanding as new instrumentation is certified.
+            </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

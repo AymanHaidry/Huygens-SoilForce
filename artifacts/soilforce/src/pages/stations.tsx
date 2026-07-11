@@ -20,19 +20,45 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
+const FALLBACK_DEVICE_TYPES = [
+  { id: "esp32-devkit",        name: "ESP32 DevKit",           category: "microcontroller", connectivity: "wifi" },
+  { id: "esp8266-nodemcu",     name: "ESP8266 NodeMCU",        category: "microcontroller", connectivity: "wifi" },
+  { id: "arduino-uno-wifi",    name: "Arduino Uno WiFi Rev2",  category: "microcontroller", connectivity: "wifi" },
+  { id: "raspberry-pi",        name: "Raspberry Pi",           category: "sbc",             connectivity: "wifi" },
+  { id: "lorawan-field-node",  name: "LoRaWAN Field Node",     category: "microcontroller", connectivity: "lorawan" },
+  { id: "soilforce-kit",       name: "SoilForce Starter Kit",  category: "kit",             connectivity: "wifi" },
+];
+
+const FALLBACK_SENSOR_TYPES = [
+  { id: "soil-moisture",    name: "Soil Moisture",       unit: "%",          category: "soil" },
+  { id: "temperature",      name: "Air Temperature",     unit: "°C",         category: "atmosphere" },
+  { id: "humidity",         name: "Air Humidity",        unit: "%",          category: "atmosphere" },
+  { id: "pressure",         name: "Barometric Pressure", unit: "hPa",        category: "atmosphere" },
+  { id: "rainfall",         name: "Rainfall",            unit: "mm",         category: "precipitation" },
+  { id: "light",            name: "Light",               unit: "lux",        category: "radiation" },
+  { id: "soil-temperature", name: "Soil Temperature",    unit: "°C",         category: "soil" },
+  { id: "soil-ph",          name: "Soil pH",             unit: "pH",         category: "soil" },
+  { id: "wind-speed",       name: "Wind Speed",          unit: "m/s",        category: "atmosphere" },
+  { id: "uv-index",         name: "UV Index",            unit: "UV index",   category: "radiation" },
+];
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string ?? "";
+
 export default function Stations() {
   const { user } = useAuth();
   const { data: stations, isLoading } = useUserStations(user?.id);
-  const { data: deviceTypes } = useDeviceTypes();
-  const { data: sensorTypes } = useSensorTypes();
-  
+  const { data: deviceTypesRaw } = useDeviceTypes();
+  const { data: sensorTypesRaw } = useSensorTypes();
+
+  const deviceTypes = (deviceTypesRaw && deviceTypesRaw.length > 0) ? deviceTypesRaw : FALLBACK_DEVICE_TYPES;
+  const sensorTypes  = (sensorTypesRaw  && sensorTypesRaw.length  > 0) ? sensorTypesRaw  : FALLBACK_SENSOR_TYPES;
+
   const createStation = useCreateStation();
   const createStationSensors = useCreateStationSensors();
-  
+
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(1);
 
-  // Form State
   const [name, setName] = useState("");
   const [type, setType] = useState<"diy" | "kit">("diy");
   const [lat, setLat] = useState("");
@@ -73,10 +99,10 @@ export default function Stations() {
       if (station && selectedSensors.length > 0) {
         await createStationSensors.mutateAsync({
           stationId: station.id,
-          sensorTypeIds: selectedSensors
+          sensorTypeIds: selectedSensors,
         });
       }
-      
+
       setCreatedStation(station);
       setStep(4);
     } catch (e) {
@@ -85,7 +111,7 @@ export default function Stations() {
   };
 
   const toggleSensor = (id: string) => {
-    setSelectedSensors(prev => 
+    setSelectedSensors(prev =>
       prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]
     );
   };
@@ -105,7 +131,7 @@ export default function Stations() {
           <h1 className="text-3xl font-serif text-primary mb-2">Instruments</h1>
           <p className="text-muted-foreground font-light">Manage your deployed sensor stations.</p>
         </div>
-        
+
         <Dialog open={open} onOpenChange={handleOpenChange}>
           <DialogTrigger asChild>
             <Button className="rounded-full px-6">Register Station</Button>
@@ -122,7 +148,7 @@ export default function Stations() {
                 {step === 4 && "Configure your device to start transmitting."}
               </DialogDescription>
             </DialogHeader>
-            
+
             <div className="mt-4">
               {step === 1 && (
                 <div className="space-y-4">
@@ -159,22 +185,25 @@ export default function Stations() {
               {step === 2 && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto p-1">
-                    {deviceTypes?.map(dt => (
-                      <Card 
+                    {deviceTypes.map(dt => (
+                      <Card
                         key={dt.id}
-                        className={`cursor-pointer transition-colors ${deviceTypeId === dt.id ? 'border-primary bg-primary/5' : 'hover:border-primary/50'}`}
+                        className={`cursor-pointer transition-colors ${deviceTypeId === dt.id ? "border-primary bg-primary/5" : "hover:border-primary/50"}`}
                         onClick={() => setDeviceTypeId(dt.id)}
                       >
                         <CardContent className="p-4">
                           <div className="font-medium text-sm">{dt.name}</div>
-                          <div className="text-xs text-muted-foreground mt-1 capitalize">{dt.category} • {dt.connectivity}</div>
+                          <div className="text-xs text-muted-foreground mt-1 capitalize">{dt.category} · {dt.connectivity}</div>
                         </CardContent>
                       </Card>
                     ))}
                   </div>
                   <div className="flex justify-between pt-4">
                     <Button variant="outline" onClick={() => setStep(1)}>Back</Button>
-                    <Button onClick={() => setStep(3)} disabled={!deviceTypeId}>Next</Button>
+                    <div className="flex gap-2">
+                      <Button variant="ghost" onClick={() => { setDeviceTypeId(""); setStep(3); }} className="text-muted-foreground">Skip</Button>
+                      <Button onClick={() => setStep(3)} disabled={!deviceTypeId}>Next</Button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -182,10 +211,10 @@ export default function Stations() {
               {step === 3 && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto p-1">
-                    {sensorTypes?.map(st => (
+                    {sensorTypes.map(st => (
                       <div key={st.id} className="flex items-center space-x-2 bg-muted/30 p-3 rounded-lg border border-border/50">
-                        <Checkbox 
-                          id={st.id} 
+                        <Checkbox
+                          id={st.id}
                           checked={selectedSensors.includes(st.id)}
                           onCheckedChange={() => toggleSensor(st.id)}
                         />
@@ -218,16 +247,16 @@ export default function Stations() {
                       </Button>
                     </div>
                     <p className="text-xs text-muted-foreground mt-2">
-                      Use this token to authenticate API requests from your device. Keep it secret!
+                      Use this token to authenticate API requests from your device. Keep it secret.
                     </p>
                   </div>
 
                   <div className="space-y-2">
                     <Label>cURL Example</Label>
                     <pre className="bg-muted p-3 rounded-lg text-xs font-mono overflow-x-auto text-muted-foreground">
-{`curl -X POST https://[SUPABASE_URL]/rest/v1/rpc/ingest_reading \\
+{`curl -X POST ${SUPABASE_URL}/rest/v1/rpc/ingest_reading \\
 -H "Content-Type: application/json" \\
--H "apikey: [SUPABASE_ANON_KEY]" \\
+-H "apikey: <SUPABASE_ANON_KEY>" \\
 -d '{
   "p_ingest_token": "${createdStation.ingest_token}",
   "p_temperature": 25.4
@@ -265,7 +294,7 @@ export default function Stations() {
                     <div>
                       <h3 className="font-serif text-lg text-primary">{station.name}</h3>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className={`h-2 w-2 rounded-full ${station.status === 'active' ? 'bg-green-500' : station.status === 'maintenance' ? 'bg-yellow-500' : 'bg-red-500'}`} />
+                        <span className={`h-2 w-2 rounded-full ${station.status === "active" ? "bg-green-500" : station.status === "maintenance" ? "bg-yellow-500" : "bg-red-500"}`} />
                         <span className="text-sm text-muted-foreground capitalize">{station.status}</span>
                       </div>
                     </div>
@@ -273,9 +302,9 @@ export default function Stations() {
                       {station.station_type}
                     </div>
                   </div>
-                  
+
                   <div className="text-xs text-muted-foreground mt-6 pt-4 border-t border-border/50 flex justify-between">
-                    <span>Registered {format(new Date(station.created_at), 'MMM d, yyyy')}</span>
+                    <span>Registered {format(new Date(station.created_at), "MMM d, yyyy")}</span>
                     {(station.latitude && station.longitude) ? (
                       <span className="font-mono">{station.latitude.toFixed(3)}, {station.longitude.toFixed(3)}</span>
                     ) : (
