@@ -63,9 +63,13 @@ function bindWeather(){
 $("accountOpen").addEventListener("click",()=>showDialog("accountDialog"));
 $("accountMode").addEventListener("click",()=>{
  authMode=authMode==="signin"?"signup":"signin";
- $("accountSubmit").textContent=authMode==="signin"?"Sign in":"Create account";
- $("accountMode").textContent=authMode==="signin"?"Create account":"I already have an account";
- $("accountPassword").autocomplete=authMode==="signin"?"current-password":"new-password";
+ const signingIn=authMode==="signin";
+ $("accountSubmit").textContent=signingIn?"Sign in":"Create account";
+ $("accountMode").textContent=signingIn?"Create account":"I already have an account";
+ $("accountPassword").autocomplete=signingIn?"current-password":"new-password";
+ $("accountHeaderMode").textContent=signingIn?"WELCOME BACK":"A NEW WORLD BEGINS";
+ $("accountHeading").textContent=signingIn?"One world. Wherever you are.":"Begin your own living world.";
+ $("accountCopy").textContent=signingIn?"Sign in to return to your living world and keep it synced across devices.":"Create an account to preserve one living world across your devices.";
 });
 $("accountForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!supabase)return;
