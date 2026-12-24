@@ -1,80 +1,100 @@
 # Nanofossil — Build plan
 
-> Living-world simulation in a glass bottle. Product decisions are locked in this document; progress is updated in the same commit as each implementation milestone.
+> A living miniature ecosystem in a glass bottle. This is the source of truth for product decisions, implementation status and commit-by-commit progress.
 
 ## Product contract
 
-- [x] Preserve the refined Nanofossil starting experience from the previous build.
-- [x] One randomly generated world per authenticated account; generation happens once.
-- [x] The world continues simulating while the owner is offline.
-- [x] Public companion view is read-only and shares the live world.
-- [x] Vials are immutable, exact world-state snapshots designed for long-term preservation.
-- [x] Habitats transition gradually from changing conditions; users control weather and conditions, not a biome picker.
-- [x] Designed base species with procedural genetic variation.
-- [x] Needs, feeding, reproduction, genetic inheritance and natural selection.
-- [x] Overgrazing and food-web effects can cause population collapse.
-- [x] Detailed but optimised for ordinary laptops; adjustable time, pause, history and replay.
-- [x] Render is the intended always-on worker host; Supabase is the data/auth/realtime layer.
+- [x] One randomly generated world per authenticated account; the database enforces one world per owner.
+- [x] Server-owned world state; the browser is a renderer and control surface.
+- [x] World worker advances the world while the owner is offline, once deployed and configured.
+- [x] Weather and conditions drive gradual habitat transitions; there is no biome picker.
+- [x] Designed base species with procedural trait variation, needs, feeding, reproduction, mutation and selection.
+- [x] Overgrazing, predation and resource pressure can cause food-web decline.
+- [x] Public companion links are read-only, token-hashed and revocable.
+- [x] Vials are immutable, checksummed snapshots with portable JSON export.
+- [x] Pause and speed controls are represented in server-owned world controls.
+- [ ] Long-term Vial asset preservation and verified restore/replay still need implementation.
 
 ## Architecture
 
-- **Web client:** lightweight browser renderer and controls; simulation rendering stays client-side.
-- **Simulation core:** deterministic, versioned TypeScript domain engine with seeded randomness; independent of the renderer.
-- **Worker/API:** Render background worker owns authoritative world ticks, persistence and scheduled checkpoints.
-- **Data:** Supabase Auth, Postgres with RLS, Realtime for client updates, Storage for Vial bundles/assets.
-- **Vials:** immutable snapshot manifest + canonical state payload + engine/schema/asset versions + checksums; exportable and independently retained.
-- **Companion:** public, revocable, unguessable share token; read-only data projection only.
-- **Recovery:** database checkpoints and idempotent worker restart; never depend on a worker's local disk for authoritative state.
+- **Web:** static HTML/CSS/ES modules; Canvas renderer; Supabase Auth, Realtime and public companion/Vial views.
+- **Engine:** versioned deterministic JavaScript domain engine, independent of the renderer.
+- **Worker:** Render Background Worker claims due worlds with an atomic database lease and advances them.
+- **Database:** Supabase Postgres; unique owner-to-world constraint; RLS and least-privilege grants.
+- **Vials:** immutable JSONB snapshot, engine/schema/renderer versions, server-generated SHA-256, gallery and JSON export.
+- **Companion:** unguessable 256-bit bearer token; only its SHA-256 hash is stored; public RPC returns a read-only world projection.
+- **Recovery:** worker lease expiry allows a later worker to reclaim a stuck world. Durable checkpoints and restore drills remain pending.
 
 ## Milestones
 
 ### M0 — Clean foundation
 - [x] Archive previous branch head before reset.
-- [x] Replace old Replit scaffold on this branch with refined static starting point.
-- [x] Add this tracked build plan and project README.
-- [ ] Verify initial page locally and on hosted preview.
+- [x] Replace old Replit scaffold on this branch with the refined starting HTML.
+- [x] Add README and tracked build plan.
+- [ ] Verify full browser experience on desktop and mobile.
+- [ ] Hosted preview / deployment smoke test.
 
 ### M1 — Simulation core
-- [x] Extract simulation state, seeded RNG and fixed-step clock into an independent engine.
-- [x] Add species definitions, traits, needs, energy budgets and life stages.
-- [x] Add plant growth, grazing pressure, reproduction, predation and mortality.
-- [x] Add genetic inheritance, mutation and selection (first pass; selection tuning remains).
-- [x] Add habitat gradients and coupled temperature/moisture/water/light conditions.
-- [x] Add deterministic tests and seeded-world fixtures.
+- [x] Seeded one-time world generation.
+- [x] Species catalogue, traits, needs, energy budgets and life stages.
+- [x] Plant growth, grazing pressure, feeding, reproduction, predation and mortality.
+- [x] Genetic inheritance and mutation; first-pass suitability-based selection.
+- [x] Gradual habitat suitability and coupled temperature, moisture, water and light.
+- [x] Deterministic tests and seeded fixtures.
 
 ### M2 — World experience
-- [ ] Refine bottle scene toward the warm, humid, nostalgic Jeddah-garden atmosphere.
-- [ ] Improve water, soil, vegetation, creature animation and glass lighting.
-- [ ] Add Observatory: population, food-web, climate and lineage views.
-- [x] Add timeline-ready world time, pause and speed controls; historical replay remains pending.
+- [x] Rebuild the bottle scene around warm diffused light, soil, water, plants and fauna.
+- [x] Weather sliders, local preview, pause and speed controls.
+- [x] Render authoritative cloud state when Supabase is configured.
+- [x] Population summary and historical population chart.
+- [ ] Richer creature animation and deeper habitat/food-web visualization.
+- [ ] Full state replay and timeline scrubbing.
 
 ### M3 — Persistence and accounts
-- [x] Add initial Supabase schema and migrations (not yet applied to a project).
-- [ ] Add Auth and enforce one world per account.
-- [x] Add initial owner-scoped RLS, column-scoped world controls and immutable Vial creation RPC (security review still required).
-- [ ] Add checkpoint, restore and offline catch-up semantics (next).
-- [ ] Add Realtime subscriptions without per-frame network writes.
+- [x] Supabase schema for worlds, companion links, Vials and events.
+- [x] Browser sign-up/sign-in flow and unique world creation.
+- [x] Owner-scoped RLS and column-scoped world controls.
+- [x] Realtime subscription for the owner's world.
+- [x] Atomic Vial creation from a transactionally consistent world row.
+- [ ] Apply migrations to the intended Supabase project and run SQL security tests.
+- [ ] Add durable checkpoint cadence and restore verification.
 
 ### M4 — Always-on service
-- [x] Add Render worker with atomic lease claim, idempotent writes and graceful shutdown (deployment pending).
-- [ ] Add health/metrics and recovery after worker restart.
-- [x] Add Render blueprint and environment template (deployment pending).
-- [ ] Never commit secrets; provide a safe example env file.
+- [x] Render worker with atomic lease claim, deterministic tick and graceful shutdown.
+- [x] Worker idempotency for event writes and lease recovery after crashes.
+- [x] Render blueprint and environment-variable template.
+- [ ] Provision/restore the Supabase project and deploy the Render worker.
+- [ ] Add operational health checks, metrics and alerting.
 
 ### M5 — Companion and Vials
-- [x] Add public read-only companion links, hashed bearer tokens and owner revocation.
-- [x] Add atomic Vial creation with canonical state, engine/schema versions and server-computed SHA-256 checksum.
-- [x] Add immutable Vial gallery and versioned JSON archive export (compare/side-by-side inspect pending).
-- [ ] Add backup/restore verification and long-term format documentation (archive export is in place; verification tooling pending).
+- [x] Public read-only companion links with hashed tokens and owner revocation.
+- [x] Public frozen-Vial viewer.
+- [x] Immutable Vial gallery and portable JSON archive export.
+- [x] Server-generated snapshot checksum and engine/schema/renderer version metadata.
+- [ ] Add checksum verification and restore/replay from exported Vials.
+- [ ] Store and version renderer assets for long-term visual fidelity.
+- [ ] Add Vial comparison and a richer museum-style archive.
 
 ### M6 — Release quality
-- [ ] Browser and mobile performance pass.
-- [ ] Accessibility and reduced-motion pass.
-- [ ] Unit, integration, security and recovery tests.
+- [x] Engine unit tests in GitHub Actions.
+- [x] JavaScript syntax checks for worker and browser modules in GitHub Actions.
+- [x] SQL security assertions authored (not yet run against a live database).
+- [ ] Browser automation, mobile performance and accessibility pass.
+- [ ] Full integration/security/recovery tests.
 - [ ] Deployment smoke test and operational runbook.
 
 ## Commit log
 
 | Commit | Scope | Status |
 |---|---|---|
-| M0.1 | Archive old branch; reset working tree to refined HTML; add README and this plan | Complete |\n| M1.1 | Add deterministic ecology engine and seeded unit tests | Complete |\n| M1.2 | Add Supabase schema, worker lease loop, Render blueprint and CI tests | Complete in repo; infrastructure not yet provisioned |\n| M1.3 | Restrict owner writes, separate controls, and seal Vials with an atomic checksum RPC | Complete in repo; migration pending application |
+| `fa2af3b` M0.1 | Archive old branch; reset working tree to refined HTML; add README and plan | Complete |
+| `c152814` M1.1 | Deterministic ecology engine and seeded unit tests | Complete |
+| `8060536` M1.2 | Supabase schema, Render worker, blueprint and CI | Complete in repo |
+| `e67510a` M1.3 | Owner write boundaries and atomic immutable Vial RPC | Complete in repo |
+| `eeb29dc` M2.1 | Account, companion and Vial archive interface | Complete in repo |
+| `0466971` M2.2 | Engine-backed bottle renderer and cloud state bridge | Complete in repo |
+| `48cc76e` M2.3 | Server pause/speed, control sync and companion refresh | Complete in repo |
+| `381921b` M2.4 | Least-privilege grants, companion revocation and SQL assertions | Complete in repo |
+| `dd356fe` M2.5 | Public Vial viewer, JSON export and renderer version manifest | Complete in repo |
+| `4b39fa3` M2.6 | Sequenced ecology events and population history chart | Complete in repo |
+| `NEXT` M2.7 | Clean build plan, operations guide and event idempotency index correction | In progress |

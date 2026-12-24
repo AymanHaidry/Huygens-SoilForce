@@ -35,3 +35,10 @@ test("speed and pause controls are represented in world state",()=>{
  const clamped=applyControls(w,{speed:99,paused:false});
  assert.equal(clamped.controls.speed,6);assert.equal(clamped.controls.paused,false);
 });
+
+test("world events receive monotonic sequence identifiers",()=>{
+ let w=createWorld(101);assert.equal(w.events[0].id,1);
+ for(let i=0;i<610;i++)w=stepWorld(w,.1);
+ assert.ok(w.eventSequence>=2);
+ assert.equal(w.events.at(-1).id,w.eventSequence);
+});
