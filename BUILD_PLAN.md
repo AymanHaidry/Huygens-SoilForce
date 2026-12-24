@@ -64,8 +64,8 @@
 ### M5 — Companion and Vials
 - [x] Add public read-only companion links, hashed bearer tokens and owner revocation.
 - [x] Add atomic Vial creation with canonical state, engine/schema versions and server-computed SHA-256 checksum.
-- [ ] Add immutable Vial gallery, compare, inspect and export.
-- [ ] Add backup/restore verification and long-term format documentation.
+- [x] Add immutable Vial gallery and versioned JSON archive export (compare/side-by-side inspect pending).
+- [ ] Add backup/restore verification and long-term format documentation (archive export is in place; verification tooling pending).
 
 ### M6 — Release quality
 - [ ] Browser and mobile performance pass.

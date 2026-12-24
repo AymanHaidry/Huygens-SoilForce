@@ -4,6 +4,7 @@ const cfg=window.NANOFOSSIL_CONFIG||{};
 const configured=Boolean(cfg.supabaseUrl&&cfg.supabasePublishableKey);
 const params=new URLSearchParams(location.search);
 const companionToken=params.get("companion");
+const vialToken=params.get("vial");
 let supabase=null,session=null,world=null,authMode="signin",controlTimer=null,worldChannel=null;
 const setStatus=(title,message,connected=false)=>{
  $("cloudTitle").textContent=title;$("cloudStatus").textContent=message;
@@ -82,7 +83,7 @@ $("vialForm").addEventListener("submit",async e=>{
  $("vialTitle").value="";$("vialDescription").value="";await loadVials();setTimeout(()=>closeDialog("vialDialog"),1200);
 });
 async function loadVials(){
- const {data,error}=await supabase.from("vials").select("id,title,description,engine_version,checksum_sha256,is_public,created_at").eq("owner_id",session.user.id).order("created_at",{ascending:false});
+ const {data,error}=await supabase.from("vials").select("id,title,description,engine_version,checksum_sha256,is_public,created_at,snapshot,asset_manifest").eq("owner_id",session.user.id).order("created_at",{ascending:false});
  if(error){$("vialList").textContent=error.message;return;}
  $("vialList").replaceChildren();
  if(!data?.length){$("vialList").textContent="No Vials yet. Seal a moment from your living world.";return;}
@@ -91,7 +92,21 @@ async function loadVials(){
   const title=document.createElement("strong");title.textContent=v.title;
   const note=document.createElement("p");note.textContent=v.description||"A moment preserved in deep time.";
   const meta=document.createElement("small");meta.textContent=new Date(v.created_at).toLocaleString()+" · "+v.engine_version+" · "+(v.is_public?"PUBLIC":"PRIVATE")+" · SHA-256 "+v.checksum_sha256;
-  card.append(title,note,meta);$("vialList").append(card);
+  const actions=document.createElement("div");actions.className="dialog-actions";
+  const exportButton=document.createElement("button");exportButton.type="button";exportButton.textContent="Export archive";
+  exportButton.addEventListener("click",()=>{
+   const archive={format:"nanofossil-vial",formatVersion:1,id:v.id,title:v.title,description:v.description,
+    createdAt:v.created_at,engineVersion:v.engine_version,assetManifest:v.asset_manifest,
+    checksumSha256:v.checksum_sha256,snapshot:v.snapshot};
+   const blob=new Blob([JSON.stringify(archive,null,2)],{type:"application/json"});
+   const href=URL.createObjectURL(blob),a=document.createElement("a");a.href=href;a.download="nanofossil-vial-"+v.id+".json";a.click();URL.revokeObjectURL(href);
+  });
+  actions.append(exportButton);
+  if(v.is_public){const share=document.createElement("button");share.type="button";share.textContent="Copy public link";share.addEventListener("click",async()=>{
+   const url=new URL(location.href);url.search="";url.searchParams.set("vial",v.id);
+   try{await navigator.clipboard.writeText(url.toString());share.textContent="Link copied";}catch{prompt("Copy public Vial link",url.toString());}
+  });actions.append(share);}
+  card.append(title,note,meta,actions);$("vialList").append(card);
  }
 }
 $("vialGallery").addEventListener("click",async()=>{await loadVials();showDialog("archiveDialog");});
@@ -110,6 +125,15 @@ $("companionCreate").addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(url.toString());setStatus("COMPANION LINK COPIED","Public · read-only · revocable. Anyone with the link can view.",true);}
  catch{prompt("Copy your read-only companion link",url.toString());}
 });
+async function vialMode(){
+ setButtons(false);$("accountOpen").hidden=true;
+ const {data,error}=await supabase.from("vials").select("id,title,description,engine_version,created_at,snapshot,checksum_sha256,asset_manifest").eq("id",vialToken).eq("is_public",true).maybeSingle();
+ if(error||!data){setStatus("VIAL UNAVAILABLE","This archive is private or the link is invalid.");return;}
+ const state=data.snapshot?.state;
+ if(!state||!window.Nanofossil){setStatus("VIAL FORMAT UNAVAILABLE","This archive requires a compatible Nanofossil renderer.");return;}
+ window.Nanofossil.setRemoteState(state);
+ setStatus("VIAL · SEALED",""+data.title+" · frozen at "+new Date(data.created_at).toLocaleString()+" · "+data.engine_version,true);
+}
 async function companionMode(){
  setButtons(false);$("accountOpen").hidden=true;
  setStatus("OPENING COMPANION","Verifying public read-only link…");
@@ -128,6 +152,7 @@ async function start(){
  try{
   supabase=createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   bindWeather();
+  if(vialToken){await vialMode();return;}
   if(companionToken){await companionMode();return;}
   const {data}=await supabase.auth.getSession();await loadSession(data.session);
   supabase.auth.onAuthStateChange((_event,next)=>{queueMicrotask(()=>loadSession(next));});
