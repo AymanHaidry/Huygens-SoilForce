@@ -111,4 +111,7 @@
 | `e020560` M3.4 | Randomise world genesis and add live-sync fallback polling | Complete; CI passed |
 | `20928fc` M3.5 | Reconcile the build plan with the complete commit history | Complete |
 | `96dae58` M3.6 | Record verified milestones and the infrastructure approval gate | Complete |
-| `NEXT` M3.7 | Final plan reconciliation | In progress |
+
+
+
+**Current gate:** repository implementation is ready for infrastructure validation. The selected Supabase project is not yet confirmed/restored, and the Render Background Worker has not been provisioned.
