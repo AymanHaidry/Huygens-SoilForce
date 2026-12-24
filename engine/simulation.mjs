@@ -42,9 +42,9 @@ export function createWorld(seed=Date.now(),options={}){
   }
   return {schemaVersion:1,engineVersion:ENGINE_VERSION,seed:Number(seed)>>>0,rngState:state,serial,worldTime:0,tick:0,
     environment:{temp:18,moist:.58,water:.58,light:.72},controls:{sun:.68,cloud:.25,rain:.32,wind:.16,snow:0,speed:1,paused:false},
-    entities,history:[],events:[{at:0,type:"genesis",message:"A sealed world begins."}]};
+    entities,history:[],eventSequence:1,events:[{id:1,at:0,type:"genesis",message:"A sealed world begins."}]};
 }
-function event(world,type,message){world.events.push({at:world.worldTime,type,message});if(world.events.length>500)world.events.shift();}
+function event(world,type,message){world.eventSequence=(world.eventSequence||0)+1;world.events.push({id:world.eventSequence,at:world.worldTime,type,message});if(world.events.length>500)world.events.shift();}
 function mutate(traits,state){
   let v;[v,state]=draw(state);const delta=(v-.5)*.12;
   return [{size:clamp(traits.size+delta,.55,1.65),efficiency:clamp(traits.efficiency+delta*.5,.55,1.5),tolerance:clamp(traits.tolerance+delta*8,-3,3)},state];
@@ -121,7 +121,7 @@ export function populationCounts(world){
 }
 export function canonicalSnapshot(world){
   return JSON.stringify({schemaVersion:world.schemaVersion,engineVersion:world.engineVersion,seed:world.seed,rngState:world.rngState,
-    serial:world.serial,worldTime:world.worldTime,tick:world.tick,environment:world.environment,controls:world.controls,
+    serial:world.serial,worldTime:world.worldTime,tick:world.tick,eventSequence:world.eventSequence,environment:world.environment,controls:world.controls,
     entities:[...world.entities].sort((a,b)=>a.id.localeCompare(b.id)),history:world.history,events:world.events});
 }
 export function applyControls(world,patch){
