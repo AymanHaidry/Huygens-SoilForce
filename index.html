@@ -147,6 +147,16 @@ body{padding:25px 24px 34px}
 @media(max-width:700px){.cloud-panel{align-items:flex-start}.cloud-actions{width:100%}.cloud-actions button{flex:1}.nf-dialog{padding:24px 20px}}
 
 .history-panel{width:min(1120px,100%);margin:5px 0 10px;padding:14px 16px 12px;border:1px solid #d9e8df20;border-radius:18px;background:rgba(210,230,218,.045)}.history-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}.history-heading span{font:9px 'DM Mono',monospace;letter-spacing:.17em;color:#d5c89f}.history-heading small{font:9px 'DM Mono',monospace;color:#93a79c}#historyChart{display:block;width:100%;height:92px}.history-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.history-legend span{font:9px 'DM Mono',monospace;color:var(--c)}.history-legend span:before{content:'● ';}@media(max-width:700px){.history-panel{padding:12px}.history-heading{align-items:flex-start;flex-direction:column}}
+
+/* Dedicated account-screen header; intentionally distinct from the ecosystem masthead. */
+.account-screen-header{display:flex;align-items:center;gap:13px;padding:0 0 18px;margin:0 0 20px;border-bottom:1px solid #d9e8df20}
+.account-screen-mark{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#d8e8d8e8,#8eafa477);border:1px solid #e8f4e766;box-shadow:0 5px 24px #a8d5bd20,inset 0 1px #ffffffa8}
+.account-screen-mark span{width:16px;height:23px;border:1.5px solid #28443c;border-radius:48% 48% 45% 45% / 38% 38% 58% 58%;position:relative}
+.account-screen-mark span:after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#719b82;left:4px;top:7px;box-shadow:0 0 8px #719b82}
+.account-screen-header .dialog-kicker{margin:0 0 6px}
+.account-mode-label{font:9px 'DM Mono',monospace;letter-spacing:.18em;color:#c4d5c6}
+#accountHeading{margin-top:0}
+
 </style>
 </head>
 <body>
@@ -172,8 +182,12 @@ body{padding:25px 24px 34px}
 </section>
 <dialog class="nf-dialog" id="accountDialog">
   <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>
-  <p class="dialog-kicker">NANOFOSSIL ACCOUNT</p><h2>One world. Wherever you are.</h2>
-  <p class="dialog-copy">Create an account to keep one living world synced across devices.</p>
+  <div class="account-screen-header">
+    <div class="account-screen-mark" aria-hidden="true"><span></span></div>
+    <div><p class="dialog-kicker">NANOFOSSIL · PRIVATE WORLD</p><span class="account-mode-label" id="accountHeaderMode">WELCOME BACK</span></div>
+  </div>
+  <h2 id="accountHeading">One world. Wherever you are.</h2>
+  <p class="dialog-copy" id="accountCopy">Sign in to return to your living world and keep it synced across devices.</p>
   <form id="accountForm" class="dialog-form">
     <label>Email<input id="accountEmail" type="email" autocomplete="email" required></label>
     <label>Password<input id="accountPassword" type="password" autocomplete="current-password" minlength="8" required></label>

@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext(
 const W=canvas.width,H=canvas.height,TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const WEATHER={sun:["Sunlight",68],cloud:["Cloud cover",25],rain:["Rainfall",32],wind:["Wind",16],snow:["Snowfall",0]};
 $("weather").innerHTML=Object.entries(WEATHER).map(([key,[label,value]])=>'<label>'+label+' <input type="range" id="'+key+'" min="0" max="100" value="'+value+'"></label>').join("");
-let world=createWorld(Date.now()),remote=false,paused=false,speed=1,last=0,acc=0,noticeIndex=0,lastNotice=0,lastDraw=0,lastEventId=0;
+let world=createWorld(Date.now()),remote=false,paused=false,speed=1,last=0,acc=0,lastDraw=0,lastEventId=0,lastHistoryLength=-1;
 const notify=message=>{const n=$("notification");$("message").textContent=message;n.classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(()=>n.classList.remove("show"),4200);};
 const setControl=(key,value)=>{const el=$(key);if(el)el.value=Math.round(value*100);};
 function controlsFromUI(){const c={};for(const k of Object.keys(WEATHER))c[k]=Number($(k).value)/100;return c;}
@@ -93,25 +93,34 @@ function updateStats(){
  set("hunters",hunters,(c.beetle||0)+" beetles · "+(c.pike||0)+" pike");
  set("fishn",fish,"small fish");set("piken",c.pike||0,"aquatic predators");
  set("gen",Math.max(1,...world.entities.map(a=>a.gen||1)),"highest lineage generation");
- set("elapsed",(world.worldTime/10).toFixed(1),Math.floor(world.worldTime/60)+" simulated days");
+ set("elapsed",world.worldTime.toFixed(1),Math.floor(world.worldTime)+" simulated days");
  set("water",Math.round(world.environment.temp)+"°C",Math.round(world.environment.moist*100)+"% soil moisture · "+Math.round(world.environment.water*100)+"% water");$("historyMeta").textContent=(world.history||[]).length+" observations · "+(world.events||[]).length+" recent events";
 }
 function frame(now){
  if(!last)last=now;const delta=Math.min(.08,(now-last)/1000);last=now;
- if(!paused&&!remote){acc+=delta*speed;let steps=0;while(acc>=.1&&steps<5){world=stepWorld(world,.1);acc-=.1;steps++;}}
- if(now-lastDraw>33){draw();lastDraw=now;}if(now-lastNotice>1600){updateStats();drawHistory();lastNotice=now;}
+ if(!paused&&!remote){
+  acc+=delta*speed;let steps=0;
+  while(acc>=.1&&steps<5){
+   world=stepWorld(world,.1);acc-=.1;steps++;
+   // One engine step is 0.1 simulated day. Reflect each committed state change immediately.
+   updateStats();
+   const historyLength=(world.history||[]).length;
+   if(historyLength!==lastHistoryLength){drawHistory();lastHistoryLength=historyLength;}
+  }
+ }
+ if(now-lastDraw>33){draw();lastDraw=now;}
  requestAnimationFrame(frame);
 }
-for(const key of Object.keys(WEATHER))$(key).addEventListener("input",()=>{world=applyControls(world,controlsFromUI());});
+for(const key of Object.keys(WEATHER))$(key).addEventListener("input",()=>{world=applyControls(world,controlsFromUI());updateStats();});
 $("pause").addEventListener("click",()=>{paused=!paused;$("pause").textContent=paused?"▶":"Ⅱ";window.dispatchEvent(new CustomEvent("nanofossil:controls"));notify(remote?(paused?"The living world is paused.":"The living world is moving again."):paused?"The preview is paused.":"The preview is moving again.");});
 $("speed").addEventListener("click",()=>{speed=speed===1?2:speed===2?4:speed===4?6:1;$("speed").textContent=speed+"×";window.dispatchEvent(new CustomEvent("nanofossil:controls"));});
-$("reset").addEventListener("click",()=>{if(remote){notify("Your cloud world is generated once and cannot be regenerated.");return;}world=createWorld(Date.now());notify("A new local preview world has begun.");});
+$("reset").addEventListener("click",()=>{if(remote){notify("Your cloud world is generated once and cannot be regenerated.");return;}world=createWorld(Date.now());updateStats();drawHistory();lastHistoryLength=(world.history||[]).length;notify("A new local preview world has begun.");});
 window.Nanofossil={
  engineVersion:ENGINE_VERSION,
  setRemoteState(state,meta={}){if(!state||!Array.isArray(state.entities))return;world=structuredClone(state);remote=true;
   const latest=(world.events||[]).at(-1);if(latest&&latest.id>lastEventId&&lastEventId>0)notify(latest.message);if(latest)lastEventId=latest.id||lastEventId;
-  paused=Boolean(world.controls?.paused);speed=Number(world.controls?.speed||1);$("pause").textContent=paused?"▶":"Ⅱ";$("speed").textContent=speed+"×";for(const k of Object.keys(WEATHER))if(world.controls?.[k]!==undefined)setControl(k,world.controls[k]);updateStats();if(meta.message)notify(meta.message);},
- setLocalPreview(){remote=false;world=createWorld(Date.now());},
+  paused=Boolean(world.controls?.paused);speed=Number(world.controls?.speed||1);$("pause").textContent=paused?"▶":"Ⅱ";$("speed").textContent=speed+"×";for(const k of Object.keys(WEATHER))if(world.controls?.[k]!==undefined)setControl(k,world.controls[k]);updateStats();drawHistory();lastHistoryLength=(world.history||[]).length;if(meta.message)notify(meta.message);},
+ setLocalPreview(){remote=false;world=createWorld(Date.now());updateStats();drawHistory();lastHistoryLength=(world.history||[]).length;},
  setSpeed(value){speed=value;},
  getWorldState(){return structuredClone(world);},
  getControls(){return {...controlsFromUI(),speed,paused};}
