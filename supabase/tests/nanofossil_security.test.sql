@@ -1,10 +1,12 @@
 begin;
-select plan(11);
+select plan(13);
 select ok(not has_table_privilege('anon','public.worlds','select'),'anonymous users cannot read private worlds directly');
 select ok(has_table_privilege('authenticated','public.worlds','select'),'owners can read worlds');
 select ok(has_column_privilege('authenticated','public.worlds','controls','UPDATE'),'owners can update only world controls');
 select ok(not has_column_privilege('authenticated','public.worlds','state','UPDATE'),'owners cannot overwrite authoritative simulation state');
 select ok(not has_table_privilege('anon','public.companion_links','select'),'companion token hashes are never public');
+select ok(has_table_privilege('authenticated','public.world_presence','select'),'owners can read compact world presence');
+select ok(not has_table_privilege('anon','public.world_presence','select'),'world presence is not public');
 select ok(has_table_privilege('anon','public.vials','select'),'public Vials can be read');
 select ok(not has_table_privilege('authenticated','public.vials','insert'),'Vials are created only by the server RPC');
 select ok(not has_table_privilege('authenticated','public.vials','update'),'Vials cannot be edited');

@@ -44,7 +44,7 @@ async function refreshWorldState(){
 }
 function subscribeWorld(){
  if(worldChannel)supabase.removeChannel(worldChannel);
- worldChannel=supabase.channel("world-"+world.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"world_presence",filter:"world_id=eq."+world.id},()=>{
+ worldChannel=supabase.channel("world-"+world.id).on("postgres_changes",{event:"*",schema:"public",table:"world_presence",filter:"world_id=eq."+world.id},()=>{
   refreshWorldState();
  }).subscribe();
 }
@@ -91,7 +91,7 @@ $("vialForm").addEventListener("submit",async e=>{
  $("vialTitle").value="";$("vialDescription").value="";await loadVials();setTimeout(()=>closeDialog("vialDialog"),1200);
 });
 async function loadVials(){
- const {data,error}=await supabase.from("vials").select("id,title,description,engine_version,checksum_sha256,is_public,created_at,snapshot,asset_manifest").eq("owner_id",session.user.id).order("created_at",{ascending:false});
+ const {data,error}=await supabase.from("vials").select("id,title,description,engine_version,checksum_sha256,is_public,created_at").eq("owner_id",session.user.id).order("created_at",{ascending:false});
  if(error){$("vialList").textContent=error.message;return;}
  $("vialList").replaceChildren();
  if(!data?.length){$("vialList").textContent="No Vials yet. Seal a moment from your living world.";return;}
@@ -103,11 +103,13 @@ async function loadVials(){
   const actions=document.createElement("div");actions.className="dialog-actions";
   const exportButton=document.createElement("button");exportButton.type="button";exportButton.textContent="Export archive";
   exportButton.addEventListener("click",()=>{
+   const {data:full,error}=await supabase.from("vials").select("snapshot,asset_manifest").eq("id",v.id).single();
+   if(error){verifyButton.textContent="Load failed";return;}
    const archive={format:"nanofossil-vial",formatVersion:1,id:v.id,title:v.title,description:v.description,
-    createdAt:v.created_at,engineVersion:v.engine_version,assetManifest:v.asset_manifest,
-    checksumSha256:v.checksum_sha256,snapshot:v.snapshot};
+    createdAt:v.created_at,engineVersion:v.engine_version,assetManifest:full.asset_manifest,
+    checksumSha256:v.checksum_sha256,snapshot:full.snapshot};
    const blob=new Blob([JSON.stringify(archive,null,2)],{type:"application/json"});
-   const href=URL.createObjectURL(blob),a=document.createElement("a");a.href=href;a.download="nanofossil-vial-"+v.id+".json";a.click();URL.revokeObjectURL(href);
+   const href=URL.createObjectURL(blob),a=document.createElement("a");a.href=href;a.download="nanofossil-vial-"+v.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(href),1500);
   });
   actions.append(exportButton);
   const verifyButton=document.createElement("button");verifyButton.type="button";verifyButton.textContent="Verify checksum";

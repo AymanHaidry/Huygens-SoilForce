@@ -71,7 +71,7 @@
 - [x] Public frozen-Vial viewer.
 - [x] Immutable Vial gallery and portable JSON archive export.
 - [x] Server-generated snapshot checksum and engine/schema/renderer version metadata.
-- [x] Add server-side checksum verification before opening a public Vial.\n- [ ] Add restore/replay from exported Vials.
+- [x] Add server-side checksum verification before opening a public Vial.\n- [x] Keep large snapshot payloads out of the Vial gallery list; fetch only when exporting.\n- [ ] Add restore/replay from exported Vials.
 - [ ] Store and version renderer assets for long-term visual fidelity.
 - [ ] Add Vial comparison and a richer museum-style archive.
 
