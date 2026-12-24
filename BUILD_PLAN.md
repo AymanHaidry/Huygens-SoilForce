@@ -59,14 +59,14 @@
 - [x] Atomic Vial creation from a transactionally consistent world row.
 - [x] Server-side Vial checksum verification.
 - [x] Preserve sealed Vials when account/world references are removed.
-- [ ] Apply migrations to the intended live Supabase project and run SQL security tests.
+- [x] Create the Nanofossil Supabase project in Mumbai and apply all 11 repository migrations plus one security-hardening migration; table/RLS/migration verification passed.\n- [ ] Run authenticated/anonymous integration tests with real accounts.
 - [ ] Add durable checkpoint cadence and restore verification.
 
 ### M4 — Always-on service
 - [x] Render worker with atomic lease claim, deterministic tick and graceful shutdown.
 - [x] Worker idempotency for event writes and lease recovery after crashes.
 - [x] Render blueprint and environment-variable template.
-- [ ] Provision the intended Supabase project and deploy the Render worker.
+- [x] Provision the intended Supabase project.\n- [ ] Deploy the Render worker (requires a server-only Supabase secret key and Render service setup).
 - [ ] Add operational health checks, metrics and alerting.
 
 ### M5 — Companion and Vials
@@ -114,4 +114,4 @@
 
 
 
-**Current gate:** repository implementation is ready for infrastructure validation. The selected Supabase project is not yet confirmed/restored, and the Render Background Worker has not been provisioned.
+| `e92350a` M3.9 | Add the live Nanofossil Supabase URL and publishable key to the browser config | Complete |\n\n**Current gate:** Supabase project is active and schema is applied. Vercel is configured for the repository root. The Render worker is not deployed yet; browser and live-auth integration tests remain pending.
