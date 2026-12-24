@@ -4,9 +4,9 @@
 
 ## Product contract
 
-- [x] One randomly generated world per authenticated account; unique owner constraint prevents a second world.
-- [x] The world state is server-owned; the browser is a renderer and control surface.
-- [x] The Render worker advances the world while the owner is offline, once provisioned and configured.
+- [x] One randomly generated world per authenticated account; a unique owner constraint prevents a second world.
+- [x] Server-owned world state; the browser is a renderer and control surface.
+- [x] Render worker advances the world while the owner is offline, once provisioned and configured.
 - [x] Weather and conditions drive gradual habitat transitions; there is no biome picker.
 - [x] Designed base species with procedural variation, needs, feeding, reproduction, mutation and suitability-based selection.
 - [x] Overgrazing, predation and resource pressure can cause food-web decline.
@@ -105,8 +105,10 @@
 | `2b667bb` M2.8 | Page structure validation in CI and `npm test` | Complete; CI passed |
 | `a791f23` M2.9 | Realtime publication and server-side Vial checksum verification | Complete in repo |
 | `3f4f4e0` M3.0 | Compact world-presence events; throttle full state fetches | Complete in repo |
-| `ffada90` M3.1 | Reduce Vial gallery payloads and test presence access | CI exposed an async-handler syntax error |
+| `ffada90` M3.1 | Reduce Vial gallery payloads and test presence access | CI exposed async-handler syntax issue |
 | `a2b5993` M3.2 | Fix async Vial export handler | Complete; CI passed |
 | `74be975` M3.3 | Preserve sealed Vials when live owner/world references are removed | Complete in repo |
-| `e020560` M3.4 | Randomise world genesis and add live-sync fallback polling | CI pending |
-| `NEXT` M3.5 | Clean and reconcile the master plan with all completed commits | In progress |
+| `e020560` M3.4 | Randomise world genesis and add live-sync fallback polling | Complete; CI passed |
+| `20928fc` M3.5 | Reconcile the build plan with the complete commit history | Complete |
+| `96dae58` M3.6 | Record verified milestones and the infrastructure approval gate | Complete |
+| `NEXT` M3.7 | Final plan reconciliation | In progress |
