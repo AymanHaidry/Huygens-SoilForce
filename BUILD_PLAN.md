@@ -11,7 +11,7 @@
 - [x] Designed base species with procedural trait variation, needs, feeding, reproduction, mutation and selection.
 - [x] Overgrazing, predation and resource pressure can cause food-web decline.
 - [x] Public companion links are read-only, token-hashed and revocable.
-- [x] Vials are immutable, checksummed snapshots with portable JSON export.
+- [x] Vials are immutable, checksummed snapshots with portable JSON export; owner/world references can be cleared on account/world deletion without deleting the archive.
 - [x] Pause and speed controls are represented in server-owned world controls.
 - [ ] Long-term Vial asset preservation and verified restore/replay still need implementation.
 
