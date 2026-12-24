@@ -140,13 +140,13 @@
 
 ## Auth header and live-stat sprint — 24 Dec 2026
 
-- [ ] Give the sign-in/sign-up view its own distinct account header and mode-specific heading, separate from the ecosystem brand header.
-- [ ] Keep simulation tick duration at 0.1 simulated day; display elapsed simulated days on that same scale.
-- [ ] Update stat cards immediately after each simulation-state change and immediately after weather controls are changed; remove the delayed 1.6-second stat refresh.
-- [ ] Keep the history chart out of the frame loop and redraw only when a new history observation arrives or a remote state is loaded.
+- [x] Give the sign-in/sign-up view its own distinct account header and mode-specific heading, separate from the ecosystem brand header.
+- [x] Keep simulation tick duration at 0.1 simulated day; display elapsed simulated days on that same scale.
+- [x] Update stat cards immediately after each simulation-state change and immediately after weather controls are changed; remove the delayed 1.6-second stat refresh.
+- [x] Keep the history chart out of the frame loop and redraw only when a new history observation arrives or a remote state is loaded.
 - [ ] Run tests and syntax checks; browser/device verification remains a separate gate.
 
 ### Sprint commits
 | Commit | Scope | Status |
 |---|---|---|
-| Pending | Distinct account header, 0.1-day time scale and change-driven stat cards | In progress |
+| `ef5aa21` | Add a distinct account-screen header and responsive visual mark | Committed; browser verification pending |\n| `efb6487` | Switch account header label, title and copy with sign-in/sign-up mode | Committed; auth-flow verification pending |\n| `f701740` | Update stat cards on each 0.1-day simulation step; remove delayed refresh | Committed; runtime verification pending |\n| `958f323` | Refresh stats and history when returning to local preview | Committed; runtime verification pending |
