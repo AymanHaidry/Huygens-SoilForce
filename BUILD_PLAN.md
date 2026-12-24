@@ -110,7 +110,7 @@
 | `74be975` M3.3 | Preserve sealed Vials when live owner/world references are removed | Complete in repo |
 | `e020560` M3.4 | Randomise world genesis and add live-sync fallback polling | Complete; CI passed |
 | `20928fc` M3.5 | Reconcile the build plan with the complete commit history | Complete |
-| `96dae58` M3.6 | Record verified milestones and the infrastructure approval gate | Complete |
+| `96dae58` M3.6 | Record verified milestones and the infrastructure approval gate | Complete |\n| `22727fa` M3.7 | Finalise build plan and verified commit history | Complete; CI passed |\n| `a5234b9` M3.8 | Mark repository milestones complete and document deployment gate | Complete |
 
 
 
