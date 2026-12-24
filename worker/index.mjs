@@ -45,6 +45,8 @@ async function processWorld(world){
    lease_token:null,lease_expires_at:null,updated_at:now
   }).eq("id",world.id).eq("lease_token",token);
   if(error)throw error;
+  const {error:presenceError}=await supabase.from("world_presence").upsert({world_id:world.id,world_time:state.worldTime,tick_count:state.tick,engine_version:ENGINE_VERSION,updated_at:now},{onConflict:"world_id"});
+  if(presenceError)throw presenceError;
  }catch(error){
   console.error("World tick failed",world.id,error);
   // Let the lease expire if we cannot safely complete; another worker can recover it.

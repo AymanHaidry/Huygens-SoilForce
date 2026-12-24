@@ -54,7 +54,7 @@
 - [x] Supabase schema for worlds, companion links, Vials and events.
 - [x] Browser sign-up/sign-in flow and unique world creation.
 - [x] Owner-scoped RLS and column-scoped world controls.
-- [x] Realtime subscription for the owner's world.
+- [x] Realtime subscription for compact owner-world presence metadata; full world JSON is fetched separately and throttled.
 - [x] Atomic Vial creation from a transactionally consistent world row.
 - [x] Add migration to publish owner-world updates to Supabase Realtime.\n- [ ] Apply migrations to the intended Supabase project and run SQL security tests.
 - [ ] Add durable checkpoint cadence and restore verification.

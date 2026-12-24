@@ -5,7 +5,7 @@ const configured=Boolean(cfg.supabaseUrl&&cfg.supabasePublishableKey);
 const params=new URLSearchParams(location.search);
 const companionToken=params.get("companion");
 const vialToken=params.get("vial");
-let supabase=null,session=null,world=null,authMode="signin",controlTimer=null,worldChannel=null;
+let supabase=null,session=null,world=null,authMode="signin",controlTimer=null,worldChannel=null,lastStateFetch=0,stateFetchBusy=false;
 const setStatus=(title,message,connected=false)=>{
  $("cloudTitle").textContent=title;$("cloudStatus").textContent=message;
  $("cloudTitle").closest(".cloud-panel").classList.toggle("connected",connected);
@@ -34,10 +34,18 @@ async function loadSession(next){
  try{await ensureWorld();setButtons(true);renderWorldStatus();subscribeWorld();}
  catch(error){setButtons(false);setStatus("DATABASE NOT READY",error.message);console.error(error);}
 }
+async function refreshWorldState(){
+ if(!world||stateFetchBusy||Date.now()-lastStateFetch<8000)return;
+ stateFetchBusy=true;lastStateFetch=Date.now();
+ const {data,error}=await supabase.from("worlds").select("id,owner_id,state,controls,world_time,tick_count,engine_version,updated_at").eq("id",world.id).single();
+ stateFetchBusy=false;
+ if(error){console.error("World refresh failed",error);return;}
+ world=data;renderWorldStatus();
+}
 function subscribeWorld(){
  if(worldChannel)supabase.removeChannel(worldChannel);
- worldChannel=supabase.channel("world-"+world.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"worlds",filter:"id=eq."+world.id},payload=>{
-  world=payload.new;renderWorldStatus();
+ worldChannel=supabase.channel("world-"+world.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"world_presence",filter:"world_id=eq."+world.id},()=>{
+  refreshWorldState();
  }).subscribe();
 }
 async function syncControls(){
@@ -153,7 +161,7 @@ async function companionMode(){
   setStatus("COMPANION · LIVE VIEW","Tick "+data.tick_count+" · "+entities.length+" organisms · "+(Object.entries(counts).map(([k,v])=>k+" "+v).join(" · ")||"generation pending"),true);
   $("accountOpen").hidden=true;return true;
  };
- if(await refresh())setInterval(refresh,5000);
+ if(await refresh())setInterval(refresh,10000);
 }
 async function start(){
  if(!configured){setButtons(false);setStatus("LOCAL PREVIEW","Add your Supabase URL and publishable key in web/config.js to enable accounts, cloud sync and Vials.");return;}
