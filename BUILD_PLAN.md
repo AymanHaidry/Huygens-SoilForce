@@ -127,7 +127,7 @@
 
 - [x] Create isolated branch `nanofossil-visual-recovery` from the current working head; preserve `nanofossil` unchanged.
 - [x] Remove the population-history canvas from the 30 FPS animation path; refresh it with the slower statistics update instead.
-- [ ] Restore the original `fa2af3b` bottle/atmosphere visual language while retaining the deterministic engine and cloud features.
+- [x] Restore the original `fa2af3b` milk-bottle silhouette, sloped terrain profile and glass highlights while retaining the deterministic engine and cloud features.
 - [ ] Profile and tune mobile rendering (especially Safari); verify no visual regressions.
 - [ ] Run `npm test`, syntax checks and a real-device browser pass before considering merge/deployment.
 
@@ -135,3 +135,4 @@
 | Commit | Scope | Status |
 |---|---|---|
 | `0486fbb` | Move history-chart drawing out of the animation loop | Committed; automated tests pending |
+| `7618338` | Restore baseline milk-bottle silhouette, sloped terrain and glass highlights | Committed; visual/device verification pending |
