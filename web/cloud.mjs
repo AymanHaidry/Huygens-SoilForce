@@ -1,0 +1,124 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const $=id=>document.getElementById(id);
+const cfg=window.NANOFOSSIL_CONFIG||{};
+const configured=Boolean(cfg.supabaseUrl&&cfg.supabasePublishableKey);
+const params=new URLSearchParams(location.search);
+const companionToken=params.get("companion");
+let supabase=null,session=null,world=null,authMode="signin",controlTimer=null;
+const setStatus=(title,message,connected=false)=>{
+ $("cloudTitle").textContent=title;$("cloudStatus").textContent=message;
+ $("cloudTitle").closest(".cloud-panel").classList.toggle("connected",connected);
+};
+const setButtons=enabled=>["vialCapture","vialGallery","companionCreate"].forEach(id=>$(id).disabled=!enabled);
+function showDialog(id){const d=$(id);if(!d.open)d.showModal();}
+function closeDialog(id){const d=$(id);if(d.open)d.close();}
+function bytesHex(bytes){return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+async function sha256(value){return bytesHex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)));}
+async function ensureWorld(){
+ const {data,error}=await supabase.from("worlds").select("id,owner_id,state,controls,world_time,tick_count,engine_version,updated_at").eq("owner_id",session.user.id).maybeSingle();
+ if(error)throw error;
+ if(data){world=data;return;}
+ const {data:created,error:createError}=await supabase.from("worlds").insert({owner_id:session.user.id,controls:{sun:.68,cloud:.25,rain:.32,wind:.16,snow:0}}).select("id,owner_id,state,controls,world_time,tick_count,engine_version,updated_at").single();
+ if(createError)throw createError;world=created;
+}
+function renderWorldStatus(){
+ if(!world)return;
+ const state=world.state||{},count=Array.isArray(state.entities)?state.entities.length:0;
+ setStatus("WORLD SYNCED","Cloud worker · tick "+(world.tick_count||0)+" · "+(count?count+" organisms":"initial generation pending")+" · "+(world.engine_version||"awaiting engine"),true);
+}
+async function loadSession(next){
+ session=next;
+ if(!session){world=null;setButtons(false);$("accountOpen").hidden=false;$("accountSignOut").hidden=true;setStatus("YOUR WORLD, ACROSS DEVICES","Sign in to create and sync your one world.");return;}
+ $("accountOpen").hidden=true;$("accountSignOut").hidden=false;
+ try{await ensureWorld();setButtons(true);renderWorldStatus();subscribeWorld();}
+ catch(error){setButtons(false);setStatus("DATABASE NOT READY",error.message);console.error(error);}
+}
+function subscribeWorld(){
+ supabase.channel("world-"+world.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"worlds",filter:"id=eq."+world.id},payload=>{
+  world=payload.new;renderWorldStatus();
+ }).subscribe();
+}
+async function syncControls(){
+ if(!world||!supabase)return;
+ const controls={};for(const key of ["sun","cloud","rain","wind","snow"]){const el=$(key);if(el)controls[key]=Number(el.value)/100;}
+ const {error}=await supabase.from("worlds").update({controls}).eq("id",world.id);
+ if(error)setStatus("CONTROL SYNC PAUSED",error.message);
+}
+function bindWeather(){
+ for(const key of ["sun","cloud","rain","wind","snow"]){const el=$(key);if(!el)continue;el.addEventListener("input",()=>{
+  clearTimeout(controlTimer);controlTimer=setTimeout(syncControls,700);
+ });}
+}
+$("accountOpen").addEventListener("click",()=>showDialog("accountDialog"));
+$("accountMode").addEventListener("click",()=>{
+ authMode=authMode==="signin"?"signup":"signin";
+ $("accountSubmit").textContent=authMode==="signin"?"Sign in":"Create account";
+ $("accountMode").textContent=authMode==="signin"?"Create account":"I already have an account";
+ $("accountPassword").autocomplete=authMode==="signin"?"current-password":"new-password";
+});
+$("accountForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!supabase)return;
+ $("accountMessage").textContent="Working…";
+ const email=$("accountEmail").value.trim(),password=$("accountPassword").value;
+ const result=authMode==="signin"?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password});
+ if(result.error){$("accountMessage").textContent=result.error.message;return;}
+ if(authMode==="signup"&&!result.data.session){$("accountMessage").textContent="Check your email to confirm your account, then sign in.";return;}
+ $("accountMessage").textContent="Account ready.";closeDialog("accountDialog");
+});
+$("accountSignOut").addEventListener("click",async()=>{await supabase.auth.signOut();});
+$("vialCapture").addEventListener("click",()=>showDialog("vialDialog"));
+$("vialForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!world)return;
+ $("vialMessage").textContent="Sealing a consistent server snapshot…";
+ const {data,error}=await supabase.rpc("create_vial_from_world",{
+  p_world_id:world.id,p_title:$("vialTitle").value.trim(),
+  p_description:$("vialDescription").value.trim(),p_is_public:$("vialPublic").checked
+ });
+ if(error){$("vialMessage").textContent=error.message;return;}
+ const vial=Array.isArray(data)?data[0]:data;
+ $("vialMessage").textContent="Vial sealed · SHA-256 "+(vial?.checksum_sha256||"verified");
+ $("vialTitle").value="";$("vialDescription").value="";await loadVials();setTimeout(()=>closeDialog("vialDialog"),1200);
+});
+async function loadVials(){
+ const {data,error}=await supabase.from("vials").select("id,title,description,engine_version,checksum_sha256,is_public,created_at").eq("owner_id",session.user.id).order("created_at",{ascending:false});
+ if(error){$("vialList").textContent=error.message;return;}
+ $("vialList").replaceChildren();
+ if(!data?.length){$("vialList").textContent="No Vials yet. Seal a moment from your living world.";return;}
+ for(const v of data){
+  const card=document.createElement("article");card.className="vial-card";
+  const title=document.createElement("strong");title.textContent=v.title;
+  const note=document.createElement("p");note.textContent=v.description||"A moment preserved in deep time.";
+  const meta=document.createElement("small");meta.textContent=new Date(v.created_at).toLocaleString()+" · "+v.engine_version+" · "+(v.is_public?"PUBLIC":"PRIVATE")+" · SHA-256 "+v.checksum_sha256;
+  card.append(title,note,meta);$("vialList").append(card);
+ }
+}
+$("vialGallery").addEventListener("click",async()=>{await loadVials();showDialog("archiveDialog");});
+$("companionCreate").addEventListener("click",async()=>{
+ const bytes=crypto.getRandomValues(new Uint8Array(32)),token=bytesHex(bytes),tokenHash=await sha256(token);
+ const {error}=await supabase.rpc("create_companion_link",{p_world_id:world.id,p_token_hash:tokenHash});
+ if(error){setStatus("SHARING UNAVAILABLE",error.message);return;}
+ const url=new URL(location.href);url.search="";url.searchParams.set("companion",token);
+ try{await navigator.clipboard.writeText(url.toString());setStatus("COMPANION LINK COPIED","Public · read-only · revocable. Anyone with the link can view.",true);}
+ catch{prompt("Copy your read-only companion link",url.toString());}
+});
+async function companionMode(){
+ setButtons(false);$("accountOpen").hidden=true;
+ setStatus("OPENING COMPANION","Verifying public read-only link…");
+ const {data,error}=await supabase.rpc("read_companion_world",{p_token:companionToken});
+ if(error||!data){setStatus("COMPANION UNAVAILABLE","This link is invalid or has been revoked.");return;}
+ const s=data.state||{},entities=s.entities||[];
+ const counts={};for(const a of entities)counts[a.species]=(counts[a.species]||0)+1;
+ setStatus("COMPANION · LIVE VIEW","Tick "+data.tick_count+" · "+entities.length+" organisms · "+(Object.entries(counts).map(([k,v])=>k+" "+v).join(" · ")||"generation pending"),true);
+ $("accountOpen").hidden=true;
+}
+async function start(){
+ if(!configured){setButtons(false);setStatus("LOCAL PREVIEW","Add your Supabase URL and publishable key in web/config.js to enable accounts, cloud sync and Vials.");return;}
+ try{
+  supabase=createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  bindWeather();
+  if(companionToken){await companionMode();return;}
+  const {data}=await supabase.auth.getSession();await loadSession(data.session);
+  supabase.auth.onAuthStateChange((_event,next)=>{queueMicrotask(()=>loadSession(next));});
+ }catch(error){setStatus("CLOUD INITIALISATION FAILED",error.message);console.error(error);}
+}
+start();

@@ -129,6 +129,23 @@ body{padding:25px 24px 34px}
   .notification{right:12px;bottom:12px;width:calc(100vw - 24px)}
 }
 
+
+.cloud-panel{width:min(1120px,100%);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 14px;padding:13px 16px;border:1px solid #d9e8df22;border-radius:18px;background:rgba(210,230,218,.055)}
+.cloud-state{display:flex;align-items:center;gap:11px;min-width:220px}.cloud-state strong{display:block;font:9px 'DM Mono',monospace;letter-spacing:.16em;color:#e4e8d9}.cloud-state small{display:block;font:11px Manrope,sans-serif;color:#a5b7ad;margin-top:5px}
+.cloud-dot{width:8px;height:8px;border-radius:50%;background:#b9a67e;box-shadow:0 0 12px #b9a67e;flex:0 0 8px}
+.cloud-panel.connected .cloud-dot{background:#9bd4a7;box-shadow:0 0 12px #9bd4a7}
+.cloud-actions{display:flex;gap:7px;flex-wrap:wrap}.cloud-actions button{font-size:10px;padding:9px 11px}.cloud-actions button:disabled{opacity:.38;cursor:not-allowed;transform:none}
+.nf-dialog{width:min(480px,calc(100vw - 28px));max-width:none;border:1px solid #d9e8df30;border-radius:23px;padding:27px;background:linear-gradient(145deg,#273a36,#172423);color:#f2f1e7;box-shadow:0 30px 100px #000b}
+.nf-dialog::backdrop{background:#050a0bd9;backdrop-filter:blur(9px)}
+.nf-dialog h2{font:500 30px/1.05 Newsreader,Georgia,serif;margin:8px 0 10px}.dialog-kicker{font:9px 'DM Mono',monospace;letter-spacing:.2em;color:#d4bd88}.dialog-copy{font:12px/1.6 Manrope,sans-serif;color:#b5c4bb;margin:0 0 20px}
+.dialog-close{position:absolute;right:15px;top:14px}.dialog-close button{padding:4px 9px;font-size:18px}
+.dialog-form{display:grid;gap:13px}.dialog-form label{display:grid;gap:7px;font:10px 'DM Mono',monospace;letter-spacing:.08em;color:#d7dfd4}
+.dialog-form input:not([type=checkbox]){width:100%;padding:12px;border:1px solid #d9e8df30;border-radius:11px;background:#0d1918;color:#f5f1e7;font:13px Manrope,sans-serif}
+.dialog-actions{display:flex;gap:8px;flex-wrap:wrap}.dialog-form button{justify-content:center}.dialog-form p{min-height:16px;margin:0;color:#d5c69c;font:11px Manrope,sans-serif}
+.checkline{display:flex!important;align-items:center;gap:10px!important;letter-spacing:0!important}.checkline input{accent-color:#a5c5a8}
+.vial-list{display:grid;gap:9px;max-height:45vh;overflow:auto}.vial-card{padding:13px;border:1px solid #d9e8df22;border-radius:13px;background:#ffffff08}.vial-card strong{font:500 17px Newsreader,serif}.vial-card small{display:block;margin-top:5px;color:#aabbb1;font:9px 'DM Mono',monospace;overflow-wrap:anywhere}.vial-card p{margin:7px 0 0;color:#c2cec4;font:11px Manrope,sans-serif}
+@media(max-width:700px){.cloud-panel{align-items:flex-start}.cloud-actions{width:100%}.cloud-actions button{flex:1}.nf-dialog{padding:24px 20px}}
+
 </style>
 </head>
 <body>
@@ -140,6 +157,45 @@ body{padding:25px 24px 34px}
   </div>
   <div class="header-meta"><span class="live-indicator"><i></i> LIVING SYSTEM</span><span class="subtitle">A world, sealed in glass.</span></div>
 </header>
+
+<section class="cloud-panel" aria-label="World account and archive">
+  <div class="cloud-state"><span class="cloud-dot"></span><div><strong id="cloudTitle">YOUR WORLD, ACROSS DEVICES</strong><small id="cloudStatus">Local preview · connect Supabase to sync your world</small></div></div>
+  <div class="cloud-actions">
+    <button id="accountOpen" type="button">Sign in / Create account</button>
+    <button id="vialCapture" type="button" disabled>✦ Seal a Vial</button>
+    <button id="vialGallery" type="button" disabled>Vial gallery</button>
+    <button id="companionCreate" type="button" disabled>Share companion</button>
+    <button id="accountSignOut" type="button" hidden>Sign out</button>
+  </div>
+</section>
+<dialog class="nf-dialog" id="accountDialog">
+  <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>
+  <p class="dialog-kicker">NANOFOSSIL ACCOUNT</p><h2>One world. Wherever you are.</h2>
+  <p class="dialog-copy">Create an account to keep one living world synced across devices.</p>
+  <form id="accountForm" class="dialog-form">
+    <label>Email<input id="accountEmail" type="email" autocomplete="email" required></label>
+    <label>Password<input id="accountPassword" type="password" autocomplete="current-password" minlength="8" required></label>
+    <div class="dialog-actions"><button class="primary" id="accountSubmit" type="submit">Sign in</button><button type="button" id="accountMode">Create account</button></div>
+    <p id="accountMessage" role="status"></p>
+  </form>
+</dialog>
+<dialog class="nf-dialog" id="vialDialog">
+  <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>
+  <p class="dialog-kicker">A MOMENT, PRESERVED</p><h2>Seal this world in a Vial.</h2>
+  <p class="dialog-copy">A Vial records a committed world state, its engine version and a server-generated checksum. It does not pause or alter the living world.</p>
+  <form id="vialForm" class="dialog-form">
+    <label>Vial name<input id="vialTitle" maxlength="80" required placeholder="The first spring"></label>
+    <label>Note <input id="vialDescription" maxlength="240" placeholder="What makes this moment worth keeping?"></label>
+    <label class="checkline"><input id="vialPublic" type="checkbox"> Make this Vial publicly viewable</label>
+    <button class="primary" type="submit">Seal Vial</button><p id="vialMessage" role="status"></p>
+  </form>
+</dialog>
+<dialog class="nf-dialog archive-dialog" id="archiveDialog">
+  <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>
+  <p class="dialog-kicker">THE WORLD ARCHIVE</p><h2>Vial gallery</h2><p class="dialog-copy">Each entry is an immutable snapshot, not a screenshot.</p>
+  <div id="vialList" class="vial-list">Your Vials will appear here.</div>
+</dialog>
+
 <main class="stage">
   <div class="hud"><span class="micro">SEALED BIOSPHERE / LIVE</span><div class="hud-right"><span class="micro" id="era">ERA 01</span><span class="micro" id="clock">00:00</span></div></div>
   <canvas id="world" width="1120" height="690" aria-label="An evolving miniature ecosystem inside a glass bottle"></canvas>
@@ -560,9 +616,23 @@ function updateUI(){const set=(i,v,t)=>{$(i).textContent=v;$(i+'s').textContent=
  set('hunters',hunters.length,'hunt on land');set('fishn',fish.length,'small fish');set('piken',pikes.length,'large fish that hunts');
  set('gen',topGen,'newest lineage');set('elapsed',(time/DAY).toFixed(1),`${Math.floor(d/360)}y ${Math.floor(d/30)%12}m ${d%30}d · ${sky().name}`);
  set('water',E.temp<1?'Frozen':E.moist<.25?'Dry':E.moist>.75?'Wet':'Mild',`${Math.round(E.temp)}°C · pond ${Math.round(E.water*100)}%`);narrate();}
+window.Nanofossil = {
+ capturePrototypeSnapshot: () => ({
+  schemaVersion: 1, engineVersion: "prototype-legacy-1",
+  capturedAt: new Date().toISOString(), simulationTime: time, generation: topGen,
+  environment: structuredClone(E), weather: Object.fromEntries(Object.keys(W0).map(k=>[k,+$(k).value/100])),
+  weatherState: structuredClone(WX), populations: {
+   flora: structuredClone(plants), grazers: structuredClone(grazers),
+   hunters: structuredClone(hunters), fish: structuredClone(fish), pikes: structuredClone(pikes),
+   fires: structuredClone(fires)
+  }, history: structuredClone(history)
+ })
+};
 reset();requestAnimationFrame(frame);
 setTimeout(()=>$('intro').classList.add('done'),6000);
 })();
 </script>
+<script src="./web/config.js"></script>
+<script type="module" src="./web/cloud.mjs"></script>
 </body>
 </html>
