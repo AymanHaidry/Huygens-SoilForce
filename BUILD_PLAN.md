@@ -121,3 +121,17 @@
 | `e92350a` M3.9 | Add the live Nanofossil Supabase URL and publishable key to the browser config | Complete |
 
 **Current gate:** Supabase project is active and schema is applied. Vercel is configured for the repository root. The Render worker is not deployed yet; browser and live-auth integration tests remain pending.
+
+
+## Visual recovery sprint — 24 Dec 2026
+
+- [x] Create isolated branch `nanofossil-visual-recovery` from the current working head; preserve `nanofossil` unchanged.
+- [x] Remove the population-history canvas from the 30 FPS animation path; refresh it with the slower statistics update instead.
+- [ ] Restore the original `fa2af3b` bottle/atmosphere visual language while retaining the deterministic engine and cloud features.
+- [ ] Profile and tune mobile rendering (especially Safari); verify no visual regressions.
+- [ ] Run `npm test`, syntax checks and a real-device browser pass before considering merge/deployment.
+
+### Sprint commits
+| Commit | Scope | Status |
+|---|---|---|
+| `0486fbb` | Move history-chart drawing out of the animation loop | Committed; automated tests pending |
