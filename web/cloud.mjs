@@ -5,7 +5,7 @@ const configured=Boolean(cfg.supabaseUrl&&cfg.supabasePublishableKey);
 const params=new URLSearchParams(location.search);
 const companionToken=params.get("companion");
 const vialToken=params.get("vial");
-let supabase=null,session=null,world=null,authMode="signin",controlTimer=null,worldChannel=null,lastStateFetch=0,stateFetchBusy=false;
+let supabase=null,session=null,world=null,authMode="signin",controlTimer=null,worldChannel=null,worldPollTimer=null,lastStateFetch=0,stateFetchBusy=false;
 const setStatus=(title,message,connected=false)=>{
  $("cloudTitle").textContent=title;$("cloudStatus").textContent=message;
  $("cloudTitle").closest(".cloud-panel").classList.toggle("connected",connected);
@@ -29,7 +29,7 @@ function renderWorldStatus(){
 }
 async function loadSession(next){
  session=next;
- if(!session){world=null;if(window.Nanofossil)window.Nanofossil.setLocalPreview();setButtons(false);$("accountOpen").hidden=false;$("accountSignOut").hidden=true;setStatus("YOUR WORLD, ACROSS DEVICES","Sign in to create and sync your one world.");return;}
+ if(!session){world=null;if(worldChannel)supabase.removeChannel(worldChannel);worldChannel=null;if(worldPollTimer)clearInterval(worldPollTimer);worldPollTimer=null;if(window.Nanofossil)window.Nanofossil.setLocalPreview();setButtons(false);$("accountOpen").hidden=false;$("accountSignOut").hidden=true;setStatus("YOUR WORLD, ACROSS DEVICES","Sign in to create and sync your one world.");return;}
  $("accountOpen").hidden=true;$("accountSignOut").hidden=false;
  try{await ensureWorld();setButtons(true);renderWorldStatus();subscribeWorld();}
  catch(error){setButtons(false);setStatus("DATABASE NOT READY",error.message);console.error(error);}
@@ -44,9 +44,9 @@ async function refreshWorldState(){
 }
 function subscribeWorld(){
  if(worldChannel)supabase.removeChannel(worldChannel);
- worldChannel=supabase.channel("world-"+world.id).on("postgres_changes",{event:"*",schema:"public",table:"world_presence",filter:"world_id=eq."+world.id},()=>{
-  refreshWorldState();
- }).subscribe();
+ if(worldPollTimer)clearInterval(worldPollTimer);
+ worldChannel=supabase.channel("world-"+world.id).on("postgres_changes",{event:"*",schema:"public",table:"world_presence",filter:"world_id=eq."+world.id},()=>{refreshWorldState();}).subscribe();
+ worldPollTimer=setInterval(refreshWorldState,15000);
 }
 async function syncControls(){
  if(!world||!supabase)return;

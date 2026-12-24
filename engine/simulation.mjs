@@ -37,11 +37,17 @@ function creature(species,n,x,state){
 export function createWorld(seed=Date.now(),options={}){
   let state=(Number(seed)>>>0)||0x9e3779b9;const entities=[];let serial=0;
   const initial={grass:70,reed:20,shrub:18,moss:32,snail:12,grazer:9,beetle:5,minnow:12,pike:2};
-  for(const [species,count] of Object.entries(initial))for(let i=0;i<count;i++){
-    let x;[x,state]=draw(state);let e;[e,state]=creature(species,++serial,x,state);entities.push(e);
+  for(const [species,baseCount] of Object.entries(initial)){
+    let variation;[variation,state]=draw(state);
+    const count=Math.max(1,Math.round(baseCount*(.76+variation*.48)));
+    for(let i=0;i<count;i++){
+      let x;[x,state]=draw(state);let e;[e,state]=creature(species,++serial,x,state);entities.push(e);
+    }
   }
+  let temp,moist,water,light;
+  [temp,state]=draw(state);[moist,state]=draw(state);[water,state]=draw(state);[light,state]=draw(state);
   return {schemaVersion:1,engineVersion:ENGINE_VERSION,seed:Number(seed)>>>0,rngState:state,serial,worldTime:0,tick:0,
-    environment:{temp:18,moist:.58,water:.58,light:.72},controls:{sun:.68,cloud:.25,rain:.32,wind:.16,snow:0,speed:1,paused:false},
+    environment:{temp:14+temp*9,moist:.36+moist*.38,water:.32+water*.4,light:.42+light*.48},controls:{sun:.68,cloud:.25,rain:.32,wind:.16,snow:0,speed:1,paused:false},
     entities,history:[],eventSequence:1,events:[{id:1,at:0,type:"genesis",message:"A sealed world begins."}]};
 }
 function event(world,type,message){world.eventSequence=(world.eventSequence||0)+1;world.events.push({id:world.eventSequence,at:world.worldTime,type,message});if(world.events.length>500)world.events.shift();}

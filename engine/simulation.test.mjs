@@ -42,3 +42,9 @@ test("world events receive monotonic sequence identifiers",()=>{
  assert.ok(w.eventSequence>=2);
  assert.equal(w.events.at(-1).id,w.eventSequence);
 });
+
+test("different seeds create different one-time initial worlds",()=>{
+ const a=createWorld(120),b=createWorld(121);
+ assert.notEqual(canonicalSnapshot(a),canonicalSnapshot(b));
+ assert.notEqual(a.environment.temp,b.environment.temp);
+});
