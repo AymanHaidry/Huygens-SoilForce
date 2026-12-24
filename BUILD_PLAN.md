@@ -59,14 +59,16 @@
 - [x] Atomic Vial creation from a transactionally consistent world row.
 - [x] Server-side Vial checksum verification.
 - [x] Preserve sealed Vials when account/world references are removed.
-- [x] Create the Nanofossil Supabase project in Mumbai and apply all 11 repository migrations plus one security-hardening migration; table/RLS/migration verification passed.\n- [ ] Run authenticated/anonymous integration tests with real accounts.
+- [x] Create the Nanofossil Supabase project in Mumbai and apply all 11 repository migrations plus one security-hardening migration; table/RLS/migration verification passed.
+- [ ] Run authenticated/anonymous integration tests with real accounts.
 - [ ] Add durable checkpoint cadence and restore verification.
 
 ### M4 — Always-on service
 - [x] Render worker with atomic lease claim, deterministic tick and graceful shutdown.
 - [x] Worker idempotency for event writes and lease recovery after crashes.
 - [x] Render blueprint and environment-variable template.
-- [x] Provision the intended Supabase project.\n- [ ] Deploy the Render worker (requires a server-only Supabase secret key and Render service setup).
+- [x] Provision the intended Supabase project.
+- [ ] Deploy the Render worker (requires a server-only Supabase secret key and Render service setup).
 - [ ] Add operational health checks, metrics and alerting.
 
 ### M5 — Companion and Vials
@@ -110,8 +112,12 @@
 | `74be975` M3.3 | Preserve sealed Vials when live owner/world references are removed | Complete in repo |
 | `e020560` M3.4 | Randomise world genesis and add live-sync fallback polling | Complete; CI passed |
 | `20928fc` M3.5 | Reconcile the build plan with the complete commit history | Complete |
-| `96dae58` M3.6 | Record verified milestones and the infrastructure approval gate | Complete |\n| `22727fa` M3.7 | Finalise build plan and verified commit history | Complete; CI passed |\n| `a5234b9` M3.8 | Mark repository milestones complete and document deployment gate | Complete |
+| `96dae58` M3.6 | Record verified milestones and the infrastructure approval gate | Complete |
+| `22727fa` M3.7 | Finalise build plan and verified commit history | Complete; CI passed |
+| `a5234b9` M3.8 | Mark repository milestones complete and document deployment gate | Complete |
 
 
 
-| `e92350a` M3.9 | Add the live Nanofossil Supabase URL and publishable key to the browser config | Complete |\n\n**Current gate:** Supabase project is active and schema is applied. Vercel is configured for the repository root. The Render worker is not deployed yet; browser and live-auth integration tests remain pending.
+| `e92350a` M3.9 | Add the live Nanofossil Supabase URL and publishable key to the browser config | Complete |
+
+**Current gate:** Supabase project is active and schema is applied. Vercel is configured for the repository root. The Render worker is not deployed yet; browser and live-auth integration tests remain pending.
