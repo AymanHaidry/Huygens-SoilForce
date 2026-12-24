@@ -19,12 +19,12 @@ async function ensureWorld(){
  if(error)throw error;
  if(data){world=data;return;}
  const {data:created,error:createError}=await supabase.from("worlds").insert({owner_id:session.user.id,controls:{sun:.68,cloud:.25,rain:.32,wind:.16,snow:0}}).select("id,owner_id,state,controls,world_time,tick_count,engine_version,updated_at").single();
- if(createError)throw createError;world=created;
+ if(createError){if(createError.code==='23505'){const retry=await supabase.from('worlds').select('id,owner_id,state,controls,world_time,tick_count,engine_version,updated_at').eq('owner_id',session.user.id).single();if(retry.error)throw retry.error;world=retry.data;return;}throw createError;}world=created;
 }
 function renderWorldStatus(){
  if(!world)return;
  const state=world.state||{},count=Array.isArray(state.entities)?state.entities.length:0;
- setStatus("WORLD SYNCED","Cloud worker · tick "+(world.tick_count||0)+" · "+(count?count+" organisms":"initial generation pending")+" · "+(world.engine_version||"awaiting engine"),true);
+ if(count&&window.Nanofossil)window.Nanofossil.setRemoteState(state);setStatus("WORLD SYNCED","Cloud worker · tick "+(world.tick_count||0)+" · "+(count?count+" organisms":"initial generation pending")+" · "+(world.engine_version||"awaiting engine"),true);
 }
 async function loadSession(next){
  session=next;
@@ -106,7 +106,7 @@ async function companionMode(){
  setStatus("OPENING COMPANION","Verifying public read-only link…");
  const {data,error}=await supabase.rpc("read_companion_world",{p_token:companionToken});
  if(error||!data){setStatus("COMPANION UNAVAILABLE","This link is invalid or has been revoked.");return;}
- const s=data.state||{},entities=s.entities||[];
+ const s=data.state||{},entities=s.entities||[];if(window.Nanofossil)window.Nanofossil.setRemoteState(s);
  const counts={};for(const a of entities)counts[a.species]=(counts[a.species]||0)+1;
  setStatus("COMPANION · LIVE VIEW","Tick "+data.tick_count+" · "+entities.length+" organisms · "+(Object.entries(counts).map(([k,v])=>k+" "+v).join(" · ")||"generation pending"),true);
  $("accountOpen").hidden=true;
