@@ -13,3 +13,7 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - run: node --check engine/simulation.mjs
+      - run: node --check worker/index.mjs
+      - run: node --check web/app.mjs
+      - run: node --check web/cloud.mjs

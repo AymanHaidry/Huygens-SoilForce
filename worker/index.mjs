@@ -26,7 +26,10 @@ async function processWorld(world){
   // Null/empty state means first-ever generation. It is created once and then persisted.
   if(!state||!state.engineVersion)state=createWorld(Number.parseInt(hash(world.id).slice(0,8),16));
   state=applyControls(state,world.controls||{});
-  state=stepWorld(state,Math.min(.5,tickSeconds/10));
+  if(!world.controls?.paused){
+   const worldSpeed=Math.max(.25,Math.min(6,Number(world.controls?.speed||1)));
+   state=stepWorld(state,Math.min(.5,tickSeconds/10*worldSpeed));
+  }
   const serialized=canonicalSnapshot(state);
   const now=new Date().toISOString();
   const {error}=await supabase.from("worlds").update({

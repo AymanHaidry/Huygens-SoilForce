@@ -4,7 +4,7 @@ const cfg=window.NANOFOSSIL_CONFIG||{};
 const configured=Boolean(cfg.supabaseUrl&&cfg.supabasePublishableKey);
 const params=new URLSearchParams(location.search);
 const companionToken=params.get("companion");
-let supabase=null,session=null,world=null,authMode="signin",controlTimer=null;
+let supabase=null,session=null,world=null,authMode="signin",controlTimer=null,worldChannel=null;
 const setStatus=(title,message,connected=false)=>{
  $("cloudTitle").textContent=title;$("cloudStatus").textContent=message;
  $("cloudTitle").closest(".cloud-panel").classList.toggle("connected",connected);
@@ -28,19 +28,20 @@ function renderWorldStatus(){
 }
 async function loadSession(next){
  session=next;
- if(!session){world=null;setButtons(false);$("accountOpen").hidden=false;$("accountSignOut").hidden=true;setStatus("YOUR WORLD, ACROSS DEVICES","Sign in to create and sync your one world.");return;}
+ if(!session){world=null;if(window.Nanofossil)window.Nanofossil.setLocalPreview();setButtons(false);$("accountOpen").hidden=false;$("accountSignOut").hidden=true;setStatus("YOUR WORLD, ACROSS DEVICES","Sign in to create and sync your one world.");return;}
  $("accountOpen").hidden=true;$("accountSignOut").hidden=false;
  try{await ensureWorld();setButtons(true);renderWorldStatus();subscribeWorld();}
  catch(error){setButtons(false);setStatus("DATABASE NOT READY",error.message);console.error(error);}
 }
 function subscribeWorld(){
- supabase.channel("world-"+world.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"worlds",filter:"id=eq."+world.id},payload=>{
+ if(worldChannel)supabase.removeChannel(worldChannel);
+ worldChannel=supabase.channel("world-"+world.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"worlds",filter:"id=eq."+world.id},payload=>{
   world=payload.new;renderWorldStatus();
  }).subscribe();
 }
 async function syncControls(){
  if(!world||!supabase)return;
- const controls={};for(const key of ["sun","cloud","rain","wind","snow"]){const el=$(key);if(el)controls[key]=Number(el.value)/100;}
+ const controls=window.Nanofossil?.getControls?.()||{};
  const {error}=await supabase.from("worlds").update({controls}).eq("id",world.id);
  if(error)setStatus("CONTROL SYNC PAUSED",error.message);
 }
@@ -48,6 +49,7 @@ function bindWeather(){
  for(const key of ["sun","cloud","rain","wind","snow"]){const el=$(key);if(!el)continue;el.addEventListener("input",()=>{
   clearTimeout(controlTimer);controlTimer=setTimeout(syncControls,700);
  });}
+ window.addEventListener("nanofossil:controls",()=>{clearTimeout(controlTimer);controlTimer=setTimeout(syncControls,250);});
 }
 $("accountOpen").addEventListener("click",()=>showDialog("accountDialog"));
 $("accountMode").addEventListener("click",()=>{
@@ -104,12 +106,15 @@ $("companionCreate").addEventListener("click",async()=>{
 async function companionMode(){
  setButtons(false);$("accountOpen").hidden=true;
  setStatus("OPENING COMPANION","Verifying public read-only link…");
- const {data,error}=await supabase.rpc("read_companion_world",{p_token:companionToken});
- if(error||!data){setStatus("COMPANION UNAVAILABLE","This link is invalid or has been revoked.");return;}
- const s=data.state||{},entities=s.entities||[];if(window.Nanofossil)window.Nanofossil.setRemoteState(s);
- const counts={};for(const a of entities)counts[a.species]=(counts[a.species]||0)+1;
- setStatus("COMPANION · LIVE VIEW","Tick "+data.tick_count+" · "+entities.length+" organisms · "+(Object.entries(counts).map(([k,v])=>k+" "+v).join(" · ")||"generation pending"),true);
- $("accountOpen").hidden=true;
+ const refresh=async()=>{
+  const {data,error}=await supabase.rpc("read_companion_world",{p_token:companionToken});
+  if(error||!data){setStatus("COMPANION UNAVAILABLE","This link is invalid or has been revoked.");return false;}
+  const s=data.state||{},entities=s.entities||[];if(window.Nanofossil)window.Nanofossil.setRemoteState(s);
+  const counts={};for(const a of entities)counts[a.species]=(counts[a.species]||0)+1;
+  setStatus("COMPANION · LIVE VIEW","Tick "+data.tick_count+" · "+entities.length+" organisms · "+(Object.entries(counts).map(([k,v])=>k+" "+v).join(" · ")||"generation pending"),true);
+  $("accountOpen").hidden=true;return true;
+ };
+ if(await refresh())setInterval(refresh,5000);
 }
 async function start(){
  if(!configured){setButtons(false);setStatus("LOCAL PREVIEW","Add your Supabase URL and publishable key in web/config.js to enable accounts, cloud sync and Vials.");return;}

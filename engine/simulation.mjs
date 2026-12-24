@@ -41,7 +41,7 @@ export function createWorld(seed=Date.now(),options={}){
     let x;[x,state]=draw(state);let e;[e,state]=creature(species,++serial,x,state);entities.push(e);
   }
   return {schemaVersion:1,engineVersion:ENGINE_VERSION,seed:Number(seed)>>>0,rngState:state,serial,worldTime:0,tick:0,
-    environment:{temp:18,moist:.58,water:.58,light:.72},controls:{sun:.68,cloud:.25,rain:.32,wind:.16,snow:0},
+    environment:{temp:18,moist:.58,water:.58,light:.72},controls:{sun:.68,cloud:.25,rain:.32,wind:.16,snow:0,speed:1,paused:false},
     entities,history:[],events:[{at:0,type:"genesis",message:"A sealed world begins."}]};
 }
 function event(world,type,message){world.events.push({at:world.worldTime,type,message});if(world.events.length>500)world.events.shift();}
@@ -127,5 +127,7 @@ export function canonicalSnapshot(world){
 export function applyControls(world,patch){
   const next=structuredClone(world);
   for(const k of ["sun","cloud","rain","wind","snow"])if(Number.isFinite(patch[k]))next.controls[k]=clamp(patch[k],0,1);
+  if(Number.isFinite(patch.speed))next.controls.speed=clamp(patch.speed,.25,6);
+  if(typeof patch.paused==="boolean")next.controls.paused=patch.paused;
   return next;
 }

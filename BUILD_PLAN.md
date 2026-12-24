@@ -46,7 +46,7 @@
 - [ ] Refine bottle scene toward the warm, humid, nostalgic Jeddah-garden atmosphere.
 - [ ] Improve water, soil, vegetation, creature animation and glass lighting.
 - [ ] Add Observatory: population, food-web, climate and lineage views.
-- [ ] Add timeline, pause, speed controls and replay.
+- [x] Add timeline-ready world time, pause and speed controls; historical replay remains pending.
 
 ### M3 — Persistence and accounts
 - [x] Add initial Supabase schema and migrations (not yet applied to a project).

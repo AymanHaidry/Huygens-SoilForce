@@ -88,15 +88,16 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 for(const key of Object.keys(WEATHER))$(key).addEventListener("input",()=>{world=applyControls(world,controlsFromUI());});
-$("pause").addEventListener("click",()=>{paused=!paused;$("pause").textContent=paused?"▶":"Ⅱ";notify(remote?"View paused locally; the cloud world keeps evolving.":paused?"The preview is paused.":"The preview is moving again.");});
-$("speed").addEventListener("click",()=>{speed=speed===1?2:speed===2?4:speed===4?6:1;$("speed").textContent=speed+"×";});
+$("pause").addEventListener("click",()=>{paused=!paused;$("pause").textContent=paused?"▶":"Ⅱ";window.dispatchEvent(new CustomEvent("nanofossil:controls"));notify(remote?(paused?"The living world is paused.":"The living world is moving again."):paused?"The preview is paused.":"The preview is moving again.");});
+$("speed").addEventListener("click",()=>{speed=speed===1?2:speed===2?4:speed===4?6:1;$("speed").textContent=speed+"×";window.dispatchEvent(new CustomEvent("nanofossil:controls"));});
 $("reset").addEventListener("click",()=>{if(remote){notify("Your cloud world is generated once and cannot be regenerated.");return;}world=createWorld(Date.now());notify("A new local preview world has begun.");});
 window.Nanofossil={
  engineVersion:ENGINE_VERSION,
- setRemoteState(state,meta={}){if(!state||!Array.isArray(state.entities))return;world=structuredClone(state);remote=true;paused=false;for(const k of Object.keys(WEATHER))if(world.controls?.[k]!==undefined)setControl(k,world.controls[k]);updateStats();if(meta.message)notify(meta.message);},
+ setRemoteState(state,meta={}){if(!state||!Array.isArray(state.entities))return;world=structuredClone(state);remote=true;paused=Boolean(world.controls?.paused);speed=Number(world.controls?.speed||1);$("pause").textContent=paused?"▶":"Ⅱ";$("speed").textContent=speed+"×";for(const k of Object.keys(WEATHER))if(world.controls?.[k]!==undefined)setControl(k,world.controls[k]);updateStats();if(meta.message)notify(meta.message);},
  setLocalPreview(){remote=false;world=createWorld(Date.now());},
  setSpeed(value){speed=value;},
- getWorldState(){return structuredClone(world);}
+ getWorldState(){return structuredClone(world);},
+ getControls(){return {...controlsFromUI(),speed,paused};}
 };
 updateStats();requestAnimationFrame(frame);
 setTimeout(()=>$("intro").classList.add("done"),6000);

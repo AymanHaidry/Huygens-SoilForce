@@ -28,3 +28,10 @@ test("snapshots include engine and schema versions",()=>{
  const w=createWorld(42),s=JSON.parse(canonicalSnapshot(w));
  assert.equal(s.engineVersion,ENGINE_VERSION);assert.equal(s.schemaVersion,1);
 });
+
+test("speed and pause controls are represented in world state",()=>{
+ const w=applyControls(createWorld(5),{speed:4,paused:true});
+ assert.equal(w.controls.speed,4);assert.equal(w.controls.paused,true);
+ const clamped=applyControls(w,{speed:99,paused:false});
+ assert.equal(clamped.controls.speed,6);assert.equal(clamped.controls.paused,false);
+});
