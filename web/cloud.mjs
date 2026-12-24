@@ -102,14 +102,14 @@ async function loadVials(){
   const meta=document.createElement("small");meta.textContent=new Date(v.created_at).toLocaleString()+" · "+v.engine_version+" · "+(v.is_public?"PUBLIC":"PRIVATE")+" · SHA-256 "+v.checksum_sha256;
   const actions=document.createElement("div");actions.className="dialog-actions";
   const exportButton=document.createElement("button");exportButton.type="button";exportButton.textContent="Export archive";
-  exportButton.addEventListener("click",()=>{
+  exportButton.addEventListener("click",async()=>{
    const {data:full,error}=await supabase.from("vials").select("snapshot,asset_manifest").eq("id",v.id).single();
-   if(error){verifyButton.textContent="Load failed";return;}
+   if(error){exportButton.textContent="Load failed";exportButton.disabled=false;return;}
    const archive={format:"nanofossil-vial",formatVersion:1,id:v.id,title:v.title,description:v.description,
     createdAt:v.created_at,engineVersion:v.engine_version,assetManifest:full.asset_manifest,
     checksumSha256:v.checksum_sha256,snapshot:full.snapshot};
    const blob=new Blob([JSON.stringify(archive,null,2)],{type:"application/json"});
-   const href=URL.createObjectURL(blob),a=document.createElement("a");a.href=href;a.download="nanofossil-vial-"+v.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(href),1500);
+   const href=URL.createObjectURL(blob),a=document.createElement("a");a.href=href;a.download="nanofossil-vial-"+v.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(href),1500);exportButton.disabled=false;exportButton.textContent="Export archive";
   });
   actions.append(exportButton);
   const verifyButton=document.createElement("button");verifyButton.type="button";verifyButton.textContent="Verify checksum";
