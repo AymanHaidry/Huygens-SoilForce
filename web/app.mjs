@@ -7,13 +7,13 @@ let world=createWorld(Date.now()),remote=false,paused=false,speed=1,last=0,acc=0
 const notify=message=>{const n=$("notification");$("message").textContent=message;n.classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(()=>n.classList.remove("show"),4200);};
 const setControl=(key,value)=>{const el=$(key);if(el)el.value=Math.round(value*100);};
 function controlsFromUI(){const c={};for(const k of Object.keys(WEATHER))c[k]=Number($(k).value)/100;return c;}
-function groundY(x){return 528+Math.sin(x*.008)*15+Math.sin(x*.021)*7;}
+function groundY(x){const u=(x-560)/390;return 530+u*47+Math.sin(x*.008)*15+Math.sin(x*.021)*7;}
 function waterY(){return 625-world.environment.water*145;}
 function drawBottle(){
  const g=ctx.createLinearGradient(0,80,0,670);g.addColorStop(0,"#243b38");g.addColorStop(.48,"#36534a");g.addColorStop(1,"#142a28");
  ctx.fillStyle="#101a1b";ctx.fillRect(0,0,W,H);
  ctx.save();
- ctx.beginPath();ctx.moveTo(400,100);ctx.lineTo(400,150);ctx.bezierCurveTo(290,160,205,185,190,280);ctx.lineTo(166,570);ctx.quadraticCurveTo(160,650,242,656);ctx.lineTo(878,656);ctx.quadraticCurveTo(960,650,954,570);ctx.lineTo(930,280);ctx.bezierCurveTo(915,185,830,160,720,150);ctx.lineTo(720,100);ctx.closePath();ctx.clip();
+ ctx.beginPath();ctx.moveTo(492,84);ctx.lineTo(492,214);ctx.quadraticCurveTo(492,246,455,260);ctx.lineTo(244,292);ctx.quadraticCurveTo(170,305,170,382);ctx.lineTo(170,525);ctx.quadraticCurveTo(170,626,270,626);ctx.lineTo(850,626);ctx.quadraticCurveTo(950,626,950,525);ctx.lineTo(950,382);ctx.quadraticCurveTo(950,305,876,292);ctx.lineTo(665,260);ctx.quadraticCurveTo(628,246,628,214);ctx.lineTo(628,84);ctx.closePath();ctx.clip();
  ctx.fillStyle=g;ctx.fillRect(160,90,800,570);
  const sun=world.environment.light;
  const glow=ctx.createRadialGradient(780,230,5,780,230,360);glow.addColorStop(0,"rgba(255,218,153,"+(.15+sun*.25)+")");glow.addColorStop(1,"rgba(255,218,153,0)");ctx.fillStyle=glow;ctx.fillRect(170,100,780,550);
@@ -34,10 +34,11 @@ function drawBottle(){
  for(let i=0;i<48;i++){const x=210+(i*137+world.worldTime*(2+i%3))%690,y=235+(i*71)%270+Math.sin(world.worldTime*.35+i)*8;ctx.fillStyle="rgba(241,221,168,"+(.12+.16*Math.sin(world.worldTime*.3+i)**2)+")";ctx.beginPath();ctx.arc(x,y,1+(i%3)*.35,0,TAU);ctx.fill();}
  ctx.restore();
  // Glass body edge, neck and reflections.
- ctx.strokeStyle="rgba(220,239,220,.36)";ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(400,100);ctx.lineTo(400,150);ctx.bezierCurveTo(290,160,205,185,190,280);ctx.lineTo(166,570);ctx.quadraticCurveTo(160,650,242,656);ctx.lineTo(878,656);ctx.quadraticCurveTo(960,650,954,570);ctx.lineTo(930,280);ctx.bezierCurveTo(915,185,830,160,720,150);ctx.lineTo(720,100);ctx.stroke();
- ctx.strokeStyle="rgba(235,244,222,.24)";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(402,112);ctx.lineTo(402,150);ctx.bezierCurveTo(290,164,220,190,207,290);ctx.lineTo(184,555);ctx.stroke();
- ctx.strokeStyle="rgba(235,244,222,.18)";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(915,315);ctx.lineTo(936,560);ctx.stroke();
- ctx.strokeStyle="#dbe8d477";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(393,83,334,29,10);ctx.stroke();
+ ctx.strokeStyle="rgba(220,239,220,.52)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(400,100);ctx.lineTo(400,150);ctx.bezierCurveTo(290,160,205,185,190,280);ctx.lineTo(166,570);ctx.quadraticCurveTo(160,650,242,656);ctx.lineTo(878,656);ctx.quadraticCurveTo(960,650,954,570);ctx.lineTo(930,280);ctx.bezierCurveTo(915,185,830,160,720,150);ctx.lineTo(720,100);ctx.stroke();
+ ctx.strokeStyle="rgba(235,244,222,.24)";ctx.lineWidth=12;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(192,398);ctx.quadraticCurveTo(180,510,224,574);ctx.stroke();
+ ctx.strokeStyle="rgba(235,244,222,.2)";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(930,405);ctx.quadraticCurveTo(944,510,907,570);ctx.stroke();
+ ctx.strokeStyle="rgba(235,244,222,.28)";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(492,84);ctx.lineTo(492,214);ctx.quadraticCurveTo(492,246,455,260);ctx.moveTo(628,84);ctx.lineTo(628,214);ctx.quadraticCurveTo(628,246,665,260);ctx.stroke();
+ ctx.strokeStyle="#dbe8d477";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(483,75,154,17,7);ctx.stroke();
 }
 function drawPlant(p){
  const x=190+p.x*735,y=groundY(x),size=4+p.traits.size*7;
