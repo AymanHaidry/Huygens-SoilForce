@@ -35,12 +35,12 @@
 - [ ] Verify initial page locally and on hosted preview.
 
 ### M1 — Simulation core
-- [ ] Extract simulation state, seeded RNG and fixed-step clock into an independent engine.
-- [ ] Add species definitions, traits, needs, energy budgets and life stages.
-- [ ] Add plant growth, grazing pressure, reproduction, predation and mortality.
-- [ ] Add genetic inheritance, mutation and selection.
-- [ ] Add habitat gradients and coupled temperature/moisture/water/light conditions.
-- [ ] Add deterministic tests and seeded-world fixtures.
+- [x] Extract simulation state, seeded RNG and fixed-step clock into an independent engine.
+- [x] Add species definitions, traits, needs, energy budgets and life stages.
+- [x] Add plant growth, grazing pressure, reproduction, predation and mortality.
+- [x] Add genetic inheritance, mutation and selection (first pass; selection tuning remains).
+- [x] Add habitat gradients and coupled temperature/moisture/water/light conditions.
+- [x] Add deterministic tests and seeded-world fixtures.
 
 ### M2 — World experience
 - [ ] Refine bottle scene toward the warm, humid, nostalgic Jeddah-garden atmosphere.
@@ -77,4 +77,4 @@
 
 | Commit | Scope | Status |
 |---|---|---|
-| M0.1 | Archive old branch; reset working tree to refined HTML; add README and this plan | Complete |
+| M0.1 | Archive old branch; reset working tree to refined HTML; add README and this plan | Complete |\n| M1.1 | Add deterministic ecology engine and seeded unit tests | Complete |
