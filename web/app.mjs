@@ -120,7 +120,7 @@ window.Nanofossil={
  setRemoteState(state,meta={}){if(!state||!Array.isArray(state.entities))return;world=structuredClone(state);remote=true;
   const latest=(world.events||[]).at(-1);if(latest&&latest.id>lastEventId&&lastEventId>0)notify(latest.message);if(latest)lastEventId=latest.id||lastEventId;
   paused=Boolean(world.controls?.paused);speed=Number(world.controls?.speed||1);$("pause").textContent=paused?"▶":"Ⅱ";$("speed").textContent=speed+"×";for(const k of Object.keys(WEATHER))if(world.controls?.[k]!==undefined)setControl(k,world.controls[k]);updateStats();drawHistory();lastHistoryLength=(world.history||[]).length;if(meta.message)notify(meta.message);},
- setLocalPreview(){remote=false;world=createWorld(Date.now());},
+ setLocalPreview(){remote=false;world=createWorld(Date.now());updateStats();drawHistory();lastHistoryLength=(world.history||[]).length;},
  setSpeed(value){speed=value;},
  getWorldState(){return structuredClone(world);},
  getControls(){return {...controlsFromUI(),speed,paused};}
