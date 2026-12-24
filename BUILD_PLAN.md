@@ -49,16 +49,16 @@
 - [ ] Add timeline, pause, speed controls and replay.
 
 ### M3 — Persistence and accounts
-- [ ] Add Supabase schema and migrations.
+- [x] Add initial Supabase schema and migrations (not yet applied to a project).
 - [ ] Add Auth and enforce one world per account.
 - [ ] Add RLS policies and security tests for every exposed table.
-- [ ] Add checkpoint, restore and offline catch-up semantics.
+- [ ] Add checkpoint, restore and offline catch-up semantics (next).
 - [ ] Add Realtime subscriptions without per-frame network writes.
 
 ### M4 — Always-on service
-- [ ] Add Render worker with lease/heartbeat, idempotent ticks and graceful shutdown.
+- [x] Add Render worker with atomic lease claim, idempotent writes and graceful shutdown (deployment pending).
 - [ ] Add health/metrics and recovery after worker restart.
-- [ ] Document Render deployment and required environment variables.
+- [x] Add Render blueprint and environment template (deployment pending).
 - [ ] Never commit secrets; provide a safe example env file.
 
 ### M5 — Companion and Vials
@@ -77,4 +77,4 @@
 
 | Commit | Scope | Status |
 |---|---|---|
-| M0.1 | Archive old branch; reset working tree to refined HTML; add README and this plan | Complete |\n| M1.1 | Add deterministic ecology engine and seeded unit tests | Complete |
+| M0.1 | Archive old branch; reset working tree to refined HTML; add README and this plan | Complete |\n| M1.1 | Add deterministic ecology engine and seeded unit tests | Complete |\n| M1.2 | Add Supabase schema, worker lease loop, Render blueprint and CI tests | Complete in repo; infrastructure not yet provisioned |
