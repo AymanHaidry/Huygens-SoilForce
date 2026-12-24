@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import { createWorld, stepWorld, ENGINE_VERSION, canonicalSnapshot } from "../engine/simulation.mjs";
+import { createWorld, stepWorld, applyControls, ENGINE_VERSION, canonicalSnapshot } from "../engine/simulation.mjs";
 
 const url=process.env.SUPABASE_URL;
 const key=process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -25,7 +25,8 @@ async function processWorld(world){
   let state=world.state;
   // Null/empty state means first-ever generation. It is created once and then persisted.
   if(!state||!state.engineVersion)state=createWorld(Number.parseInt(hash(world.id).slice(0,8),16));
-  else state=stepWorld(state,Math.min(.5,tickSeconds/10));
+  state=applyControls(state,world.controls||{});
+  state=stepWorld(state,Math.min(.5,tickSeconds/10));
   const serialized=canonicalSnapshot(state);
   const now=new Date().toISOString();
   const {error}=await supabase.from("worlds").update({

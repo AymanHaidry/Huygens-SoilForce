@@ -51,7 +51,7 @@
 ### M3 — Persistence and accounts
 - [x] Add initial Supabase schema and migrations (not yet applied to a project).
 - [ ] Add Auth and enforce one world per account.
-- [ ] Add RLS policies and security tests for every exposed table.
+- [x] Add initial owner-scoped RLS, column-scoped world controls and immutable Vial creation RPC (security review still required).
 - [ ] Add checkpoint, restore and offline catch-up semantics (next).
 - [ ] Add Realtime subscriptions without per-frame network writes.
 
@@ -63,7 +63,7 @@
 
 ### M5 — Companion and Vials
 - [ ] Add public read-only companion links with revocation and scoped access.
-- [ ] Add atomic Vial creation with canonical state, versions and checksums.
+- [x] Add atomic Vial creation with canonical state, engine/schema versions and server-computed SHA-256 checksum.
 - [ ] Add immutable Vial gallery, compare, inspect and export.
 - [ ] Add backup/restore verification and long-term format documentation.
 
@@ -77,4 +77,4 @@
 
 | Commit | Scope | Status |
 |---|---|---|
-| M0.1 | Archive old branch; reset working tree to refined HTML; add README and this plan | Complete |\n| M1.1 | Add deterministic ecology engine and seeded unit tests | Complete |\n| M1.2 | Add Supabase schema, worker lease loop, Render blueprint and CI tests | Complete in repo; infrastructure not yet provisioned |
+| M0.1 | Archive old branch; reset working tree to refined HTML; add README and this plan | Complete |\n| M1.1 | Add deterministic ecology engine and seeded unit tests | Complete |\n| M1.2 | Add Supabase schema, worker lease loop, Render blueprint and CI tests | Complete in repo; infrastructure not yet provisioned |\n| M1.3 | Restrict owner writes, separate controls, and seal Vials with an atomic checksum RPC | Complete in repo; migration pending application |
