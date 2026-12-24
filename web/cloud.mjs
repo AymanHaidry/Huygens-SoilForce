@@ -9,7 +9,7 @@ const setStatus=(title,message,connected=false)=>{
  $("cloudTitle").textContent=title;$("cloudStatus").textContent=message;
  $("cloudTitle").closest(".cloud-panel").classList.toggle("connected",connected);
 };
-const setButtons=enabled=>["vialCapture","vialGallery","companionCreate"].forEach(id=>$(id).disabled=!enabled);
+const setButtons=enabled=>["vialCapture","vialGallery","companionCreate","companionRevoke"].forEach(id=>$(id).disabled=!enabled);
 function showDialog(id){const d=$(id);if(!d.open)d.showModal();}
 function closeDialog(id){const d=$(id);if(d.open)d.close();}
 function bytesHex(bytes){return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,"0")).join("");}
@@ -95,10 +95,17 @@ async function loadVials(){
  }
 }
 $("vialGallery").addEventListener("click",async()=>{await loadVials();showDialog("archiveDialog");});
+$("companionRevoke").addEventListener("click",async()=>{
+ if(!world)return;
+ const {data,error}=await supabase.rpc("revoke_companion_link",{p_world_id:world.id});
+ if(error){setStatus("REVOCATION FAILED",error.message);return;}
+ setStatus("COMPANION LINK REVOKED","The previous public link no longer opens this world.",true);
+});
 $("companionCreate").addEventListener("click",async()=>{
  const bytes=crypto.getRandomValues(new Uint8Array(32)),token=bytesHex(bytes),tokenHash=await sha256(token);
  const {error}=await supabase.rpc("create_companion_link",{p_world_id:world.id,p_token_hash:tokenHash});
  if(error){setStatus("SHARING UNAVAILABLE",error.message);return;}
+ $("companionRevoke").disabled=false;
  const url=new URL(location.href);url.search="";url.searchParams.set("companion",token);
  try{await navigator.clipboard.writeText(url.toString());setStatus("COMPANION LINK COPIED","Public · read-only · revocable. Anyone with the link can view.",true);}
  catch{prompt("Copy your read-only companion link",url.toString());}

@@ -62,7 +62,7 @@
 - [ ] Never commit secrets; provide a safe example env file.
 
 ### M5 — Companion and Vials
-- [ ] Add public read-only companion links with revocation and scoped access.
+- [x] Add public read-only companion links, hashed bearer tokens and owner revocation.
 - [x] Add atomic Vial creation with canonical state, engine/schema versions and server-computed SHA-256 checksum.
 - [ ] Add immutable Vial gallery, compare, inspect and export.
 - [ ] Add backup/restore verification and long-term format documentation.

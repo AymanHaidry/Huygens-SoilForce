@@ -1,0 +1,15 @@
+begin;
+select plan(11);
+select ok(not has_table_privilege('anon','public.worlds','select'),'anonymous users cannot read private worlds directly');
+select ok(has_table_privilege('authenticated','public.worlds','select'),'owners can read worlds');
+select ok(has_column_privilege('authenticated','public.worlds','controls','UPDATE'),'owners can update only world controls');
+select ok(not has_column_privilege('authenticated','public.worlds','state','UPDATE'),'owners cannot overwrite authoritative simulation state');
+select ok(not has_table_privilege('anon','public.companion_links','select'),'companion token hashes are never public');
+select ok(has_table_privilege('anon','public.vials','select'),'public Vials can be read');
+select ok(not has_table_privilege('authenticated','public.vials','insert'),'Vials are created only by the server RPC');
+select ok(not has_table_privilege('authenticated','public.vials','update'),'Vials cannot be edited');
+select ok(not has_table_privilege('authenticated','public.vials','delete'),'Vials cannot be deleted');
+select ok(has_function_privilege('anon','public.read_companion_world(text)','execute'),'public companion RPC is callable');
+select ok(has_function_privilege('authenticated','public.create_vial_from_world(uuid,text,text,boolean)','execute'),'owners can seal Vials through the RPC');
+select * from finish();
+rollback;
