@@ -136,3 +136,17 @@
 |---|---|---|
 | `0486fbb` | Move history-chart drawing out of the animation loop | Committed; automated tests pending |
 | `7618338` | Restore baseline milk-bottle silhouette, sloped terrain and glass highlights | Committed; visual/device verification pending |
+
+
+## Auth header and live-stat sprint — 24 Dec 2026
+
+- [ ] Give the sign-in/sign-up view its own distinct account header and mode-specific heading, separate from the ecosystem brand header.
+- [ ] Keep simulation tick duration at 0.1 simulated day; display elapsed simulated days on that same scale.
+- [ ] Update stat cards immediately after each simulation-state change and immediately after weather controls are changed; remove the delayed 1.6-second stat refresh.
+- [ ] Keep the history chart out of the frame loop and redraw only when a new history observation arrives or a remote state is loaded.
+- [ ] Run tests and syntax checks; browser/device verification remains a separate gate.
+
+### Sprint commits
+| Commit | Scope | Status |
+|---|---|---|
+| Pending | Distinct account header, 0.1-day time scale and change-driven stat cards | In progress |
