@@ -56,7 +56,7 @@
 - [x] Owner-scoped RLS and column-scoped world controls.
 - [x] Realtime subscription for the owner's world.
 - [x] Atomic Vial creation from a transactionally consistent world row.
-- [ ] Apply migrations to the intended Supabase project and run SQL security tests.
+- [x] Add migration to publish owner-world updates to Supabase Realtime.\n- [ ] Apply migrations to the intended Supabase project and run SQL security tests.
 - [ ] Add durable checkpoint cadence and restore verification.
 
 ### M4 — Always-on service
@@ -71,7 +71,7 @@
 - [x] Public frozen-Vial viewer.
 - [x] Immutable Vial gallery and portable JSON archive export.
 - [x] Server-generated snapshot checksum and engine/schema/renderer version metadata.
-- [ ] Add checksum verification and restore/replay from exported Vials.
+- [x] Add server-side checksum verification before opening a public Vial.\n- [ ] Add restore/replay from exported Vials.
 - [ ] Store and version renderer assets for long-term visual fidelity.
 - [ ] Add Vial comparison and a richer museum-style archive.
 

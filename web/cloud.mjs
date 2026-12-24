@@ -102,6 +102,12 @@ async function loadVials(){
    const href=URL.createObjectURL(blob),a=document.createElement("a");a.href=href;a.download="nanofossil-vial-"+v.id+".json";a.click();URL.revokeObjectURL(href);
   });
   actions.append(exportButton);
+  const verifyButton=document.createElement("button");verifyButton.type="button";verifyButton.textContent="Verify checksum";
+  verifyButton.addEventListener("click",async()=>{
+   verifyButton.disabled=true;verifyButton.textContent="Verifying…";
+   const result=await supabase.rpc("verify_vial_checksum",{p_vial_id:v.id});
+   verifyButton.textContent=result.error?"Verify failed":(result.data?"Checksum valid":"Checksum mismatch");verifyButton.disabled=false;
+  });actions.append(verifyButton);
   if(v.is_public){const share=document.createElement("button");share.type="button";share.textContent="Copy public link";share.addEventListener("click",async()=>{
    const url=new URL(location.href);url.search="";url.searchParams.set("vial",v.id);
    try{await navigator.clipboard.writeText(url.toString());share.textContent="Link copied";}catch{prompt("Copy public Vial link",url.toString());}
@@ -129,6 +135,8 @@ async function vialMode(){
  setButtons(false);$("accountOpen").hidden=true;
  const {data,error}=await supabase.from("vials").select("id,title,description,engine_version,created_at,snapshot,checksum_sha256,asset_manifest").eq("id",vialToken).eq("is_public",true).maybeSingle();
  if(error||!data){setStatus("VIAL UNAVAILABLE","This archive is private or the link is invalid.");return;}
+ const {data:verified,error:verifyError}=await supabase.rpc("verify_vial_checksum",{p_vial_id:vialToken});
+ if(verifyError||verified!==true){setStatus("VIAL INTEGRITY CHECK FAILED","The archive could not be verified.");return;}
  const state=data.snapshot?.state;
  if(!state||!window.Nanofossil){setStatus("VIAL FORMAT UNAVAILABLE","This archive requires a compatible Nanofossil renderer.");return;}
  window.Nanofossil.setRemoteState(state);
