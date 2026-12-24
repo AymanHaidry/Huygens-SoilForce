@@ -82,7 +82,6 @@ function draw(){
  const fauna=world.entities.filter(a=>!["grass","reed","shrub","moss"].includes(a.species));
  for(const p of flora)drawPlant(p);
  for(const a of fauna)drawAnimal(a);
- drawHistory();
  const night=Math.max(0,-Math.sin(world.worldTime/65));if(night>.05){ctx.fillStyle="rgba(10,17,35,"+(night*.14)+")";ctx.fillRect(160,70,800,600);}
 }
 function updateStats(){
@@ -99,7 +98,7 @@ function updateStats(){
 function frame(now){
  if(!last)last=now;const delta=Math.min(.08,(now-last)/1000);last=now;
  if(!paused&&!remote){acc+=delta*speed;let steps=0;while(acc>=.1&&steps<5){world=stepWorld(world,.1);acc-=.1;steps++;}}
- if(now-lastDraw>33){draw();lastDraw=now;}if(now-lastNotice>1600){updateStats();lastNotice=now;}
+ if(now-lastDraw>33){draw();lastDraw=now;}if(now-lastNotice>1600){updateStats();drawHistory();lastNotice=now;}
  requestAnimationFrame(frame);
 }
 for(const key of Object.keys(WEATHER))$(key).addEventListener("input",()=>{world=applyControls(world,controlsFromUI());});
